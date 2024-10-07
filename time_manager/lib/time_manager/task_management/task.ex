@@ -6,7 +6,7 @@ defmodule TimeManager.TaskManagement.Task do
     field :status, :string
     field :description, :string
     field :title, :string
-    field :user_id, :id
+    belongs_to :user, Accounts.User
 
     timestamps(type: :utc_datetime)
   end

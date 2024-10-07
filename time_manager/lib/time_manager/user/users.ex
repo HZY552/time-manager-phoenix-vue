@@ -6,7 +6,13 @@ defmodule TimeManager.User.Users do
     field :username, :string
     field :email, :string
 
+
+    
+    has_many :clocks, TimeManager.Clock
+    has_many :workingtimes, TimeManager.Workingtime
+
     timestamps(type: :utc_datetime)
+
   end
 
   @doc false
@@ -14,5 +20,6 @@ defmodule TimeManager.User.Users do
     users
     |> cast(attrs, [:name])
     |> validate_required([:username, :email])
+    |> unique_constraint(:email)
   end
 end

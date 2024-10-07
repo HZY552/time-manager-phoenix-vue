@@ -1,0 +1,15 @@
+<.header>
+  Clocks <%= @clocks.id %>
+  <:subtitle>This is a clocks record from your database.</:subtitle>
+  <:actions>
+    <.link href={~p"/clocks/#{@clocks}/edit"}>
+      <.button>Edit clocks</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.list>
+  <:item title="Name"><%= @clocks.name %></:item>
+</.list>
+
+<.back navigate={~p"/clocks"}>Back to clocks</.back>

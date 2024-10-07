@@ -4,7 +4,7 @@ defmodule TimeManager.User.Users do
 
   schema "users" do
     field :username, :string
-    field : email, :string
+    field :email, :string
 
     timestamps(type: :utc_datetime)
   end

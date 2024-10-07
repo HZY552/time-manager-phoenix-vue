@@ -5,13 +5,19 @@ defmodule TimeManager.Accounts.User do
   schema "users" do
     field :first_name, :string
     field :last_name, :string
+    field :user_name, :string
+    field :email, :string
+    field :password, :string
 
     timestamps()
   end
 
   def changeset(user, attrs) do
     user
-    |> cast(attrs, [:first_name, :last_name])
-    |> validate_required([:first_name, :last_name])
+    |> cast(attrs, [:first_name, :last_name, :user_name, :email, :password])
+    |> validate_required([:user_name, :email, :password])
+    |> validate_length(:user_name, min: 3, max: 50)
+    |> validate_length(:password, min: 1, max: 255)
+    |> validate_length(:email, min: 1, max: 50)
   end
 end

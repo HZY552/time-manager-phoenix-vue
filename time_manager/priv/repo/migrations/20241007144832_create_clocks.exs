@@ -5,6 +5,7 @@ defmodule TimeManager.Repo.Migrations.CreateClocks do
     create table(:clocks) do
       add :time, :naive_datetime
       add :status, :boolean
+      add :user_id, references(:users, on_delete: :nothing)
 
     
 

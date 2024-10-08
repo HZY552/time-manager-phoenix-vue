@@ -26,7 +26,6 @@ defmodule TimeManagerWeb.Router do
     get "/users", UserController, :index
 
     resources "/users", UserController, except: [:new, :edit]
-    resources "/users/get_email_by_id", UserController, :show
   end
 
   # Other scopes may use custom stacks.

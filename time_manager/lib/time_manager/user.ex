@@ -2,11 +2,27 @@ defmodule TimeManager.User do
   @moduledoc """
   The User context.
   """
-
-  import Ecto.Query, warn: false
+  use Ecto.Schema
+  import Ecto.Changeset
   alias TimeManager.Repo
 
-  alias TimeManager.User.Users
+  # Définition du schéma pour la table users
+  schema "users" do
+    field :email, :string
+    field :username, :string
+
+    timestamps()  # Permet d'ajouter automatiquement les champs created_at et updated_at
+  end
+
+  # Fonction pour définir les changements et validations sur le schéma User
+  @doc false
+  def changeset(user, attrs) do
+    user
+    |> cast(attrs, [:email, :username])
+    |> validate_required([:email, :username])
+    |> validate_format(:email, ~r/@/)
+    |> unique_constraint(:email)  # Vérifie l'unicité de l'email
+  end
 
   @doc """
   Returns the list of users.
@@ -14,91 +30,91 @@ defmodule TimeManager.User do
   ## Examples
 
       iex> list_users()
-      [%Users{}, ...]
+      [%User{}, ...]
 
   """
   def list_users do
-    Repo.all(Users)
+    Repo.all(User)  # Utilisation correcte de User
   end
 
   @doc """
-  Gets a single users.
+  Gets a single user.
 
-  Raises `Ecto.NoResultsError` if the Users does not exist.
+  Raises `Ecto.NoResultsError` if the User does not exist.
 
   ## Examples
 
-      iex> get_users!(123)
-      %Users{}
+      iex> get_user!(123)
+      %User{}
 
-      iex> get_users!(456)
+      iex> get_user!(456)
       ** (Ecto.NoResultsError)
 
   """
-  def get_users!(id), do: Repo.get!(Users, id)
+  def get_user!(id), do: Repo.get!(User, id)
 
   @doc """
-  Creates a users.
+  Creates a user.
 
   ## Examples
 
-      iex> create_users(%{field: value})
-      {:ok, %Users{}}
+      iex> create_user(%{field: value})
+      {:ok, %User{}}
 
-      iex> create_users(%{field: bad_value})
+      iex> create_user(%{field: bad_value})
       {:error, %Ecto.Changeset{}}
 
   """
-  def create_users(attrs \\ %{}) do
-    %Users{}
-    |> Users.changeset(attrs)
+  def create_user(attrs \\ %{}) do
+    %User{}
+    |> changeset(attrs)
     |> Repo.insert()
   end
 
   @doc """
-  Updates a users.
+  Updates a user.
 
   ## Examples
 
-      iex> update_users(users, %{field: new_value})
-      {:ok, %Users{}}
+      iex> update_user(user, %{field: new_value})
+      {:ok, %User{}}
 
-      iex> update_users(users, %{field: bad_value})
+      iex> update_user(user, %{field: bad_value})
       {:error, %Ecto.Changeset{}}
 
   """
-  def update_users(%Users{} = users, attrs) do
-    users
-    |> Users.changeset(attrs)
+  def update_user(%User{} = user, attrs) do
+    user
+    |> changeset(attrs)
     |> Repo.update()
   end
 
   @doc """
-  Deletes a users.
+  Deletes a user.
 
   ## Examples
 
-      iex> delete_users(users)
-      {:ok, %Users{}}
+      iex> delete_user(user)
+      {:ok, %User{}}
 
-      iex> delete_users(users)
+      iex> delete_user(user)
       {:error, %Ecto.Changeset{}}
 
   """
-  def delete_users(%Users{} = users) do
-    Repo.delete(users)
+  def delete_user(%User{} = user) do
+    Repo.delete(user)
   end
 
   @doc """
-  Returns an `%Ecto.Changeset{}` for tracking users changes.
+  Returns an `%Ecto.Changeset{}` for tracking user changes.
 
   ## Examples
 
-      iex> change_users(users)
-      %Ecto.Changeset{data: %Users{}}
+      iex> change_user(user)
+      %Ecto.Changeset{data: %User{}}
 
   """
-  def change_users(%Users{} = users, attrs \\ %{}) do
-    Users.changeset(users, attrs)
+  def change_user(%User{} = user, attrs \\ %{}) do
+    changeset(user, attrs)
   end
 end

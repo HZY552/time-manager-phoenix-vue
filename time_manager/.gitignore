@@ -35,3 +35,4 @@ time_manager-*.tar
 npm-debug.log
 /assets/node_modules/
 
+/config/dev.exs

@@ -9,7 +9,7 @@ defmodule TimeManager.Clock.Clocks do
     field :status, :boolean
 
     # Associations
-    belongs_to :user, TimeManager.User
+    belongs_to :user, TimeManager.Accounts
 
     timestamps()
   end

@@ -1,8 +1,12 @@
 defmodule TimeManagerWeb.UsersController do
   use TimeManagerWeb, :controller
 
-  alias TimeManager.User
-  alias TimeManager.User.Users
+  alias TimeManager.Accounts
+  alias TimeManager.Accounts.User
+  alias TimeManager.Clock
+  alias TimeManager.Clock.Clocks
+  alias TimeManager.Workingtime
+  alias TimeManager.Workingtime.Workingtime
 
   def index(conn, _params) do
     users = User.list_users()
@@ -10,7 +14,7 @@ defmodule TimeManagerWeb.UsersController do
   end
 
   def new(conn, _params) do
-    changeset = User.change_users(%Users{})
+    changeset = User.change_users(%User{})
     render(conn, :new, changeset: changeset)
   end
 

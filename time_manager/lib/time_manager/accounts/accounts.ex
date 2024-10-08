@@ -1,4 +1,6 @@
 defmodule TimeManager.Accounts do
+  import Ecto.Query, warn: false
+
   alias TimeManager.Repo
   alias TimeManager.Accounts.User
 
@@ -12,6 +14,14 @@ defmodule TimeManager.Accounts do
     %User{}
     |> User.changeset(attrs)
     |> Repo.insert()
+  end
+
+  def get_users_by_email_and_username(email, username) do
+    query =
+      from u in User,
+           where: u.email == ^email and u.user_name == ^username
+
+    Repo.all(query)
   end
 
   def update_user(%User{} = user, attrs) do

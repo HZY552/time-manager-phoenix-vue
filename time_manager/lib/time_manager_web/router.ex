@@ -22,6 +22,9 @@ defmodule TimeManagerWeb.Router do
 
   scope "/api", TimeManagerWeb do
     pipe_through :api
+
+    get "/users", UserController, :index
+
     resources "/users", UserController, except: [:new, :edit]
   end
 

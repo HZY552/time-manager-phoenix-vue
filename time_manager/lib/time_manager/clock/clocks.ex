@@ -1,6 +1,8 @@
-defmodule TimeManager.Clock do
+defmodule TimeManager.Clock.Clocks do
+
   use Ecto.Schema
   import Ecto.Changeset
+
 
   schema "clocks" do
     field :time, :naive_datetime

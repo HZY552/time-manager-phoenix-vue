@@ -3,7 +3,10 @@ defmodule TimeManager.Repo.Migrations.CreateClocks do
 
   def change do
     create table(:clocks) do
-      add :name, :string
+      add :time, :naive_datetime
+      add :status, :boolean
+
+    
 
       timestamps(type: :utc_datetime)
     end

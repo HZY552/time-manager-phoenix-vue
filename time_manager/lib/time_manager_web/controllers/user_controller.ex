@@ -43,11 +43,4 @@ defmodule TimeManagerWeb.UserController do
       |> render("show.json", user: user)
     end
   end
-
-  def get_email_by_id(conn, %{"id" => id}) do
-    user = Accounts.get_user!(id)
-    conn
-    |> put_view(TimeManagerWeb.UserJSON)
-    |> render("show.json", user: user)
-  end
 end

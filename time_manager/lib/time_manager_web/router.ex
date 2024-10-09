@@ -23,12 +23,8 @@ defmodule TimeManagerWeb.Router do
   scope "/api", TimeManagerWeb do
     pipe_through :api
 
-    get "/users", UserController, :index
-
     resources "/users", UserController, except: [:new, :edit]
-    resources "/users/get_email_by_id", UserController, :show
-
-    # Routes pour le model workingtime 
+    # Routes pour le model workingtime
 
     get "/workingtimes", WorkingTimeController, :index
     get "/workingtime/:userID/:id", WorkingtimeController, :show

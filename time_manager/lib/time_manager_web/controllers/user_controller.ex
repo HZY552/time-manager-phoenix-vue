@@ -7,8 +7,8 @@ defmodule TimeManagerWeb.UserController do
 
   action_fallback TimeManagerWeb.FallbackController
 
-  def index(conn, _params) do
-    users = Accounts.list_users()
+  def index(conn, %{"email" => email, "username" => username}) do
+    users = Accounts.get_users_by_email_and_username(email, username)
     conn
     |> put_view(TimeManagerWeb.UserJSON)
     |> render("index.json", users: users)

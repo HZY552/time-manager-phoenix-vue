@@ -25,6 +25,8 @@ defmodule TimeManagerWeb.Endpoint do
     gzip: false,
     only: TimeManagerWeb.static_paths()
 
+  plug CORSPlug, origin: ["http://localhost:8080"]
+
   # Code reloading can be explicitly enabled under the
   # :code_reloader configuration of your endpoint.
   if code_reloading? do

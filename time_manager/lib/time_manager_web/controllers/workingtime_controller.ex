@@ -53,7 +53,7 @@ defmodule TimeManagerWeb.WorkingtimeController do
     render(conn, :show, workingtime: workingtime)
   end
 
-  def update(conn, %{"id" => id, "workingtime" => workingtime_params}) do
+  def update(conn, %{"id" => id, "working_time" => workingtime_params}) do
     workingtime = WorkingTime.get_workingtime!(id)
 
     with {:ok, %Workingtime{} = workingtime} <- WorkingTime.update_workingtime(workingtime, workingtime_params) do

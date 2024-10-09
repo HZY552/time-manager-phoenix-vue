@@ -1,11 +1,15 @@
-# Script for populating the database. You can run it as:
-#
-#     mix run priv/repo/seeds.exs
-#
-# Inside the script, you can read and write to any of your
-# repositories directly:
-#
-#     TimeManager.Repo.insert!(%TimeManager.SomeSchema{})
-#
-# We recommend using the bang functions (`insert!`, `update!`
-# and so on) as they will fail if something goes wrong.
+alias WorkingTime.Workingtime
+
+# Read quotes from the JSON file
+time_path = "priv/repo/time_clock.json"
+time_path
+|> File.read!()
+|> Jason.decode!()
+|> Enum.each(fn attrs ->
+	# Construct a quote struct and attempt to insert it
+	wortkingtime = %{time: attrs["time"], status: attrs["status"], user_id: attrs["user_id"]}
+	case TimeManager.WorkingTime.create_workingtime(wortkingtime) do
+		{:ok, _workingtime} -> :ok
+		{:error, _changeset} -> :duplicate
+	end
+end)

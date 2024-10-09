@@ -23,9 +23,10 @@ defmodule TimeManagerWeb.Router do
   scope "/api", TimeManagerWeb do
     pipe_through :api
 
-    get "/users", UserController, :index
-
     resources "/users", UserController, except: [:new, :edit]
+    get "/clocks/:user_id", ClockController, :show
+    post "/clocks/:user_id", ClockController, :create
+    resources "/working_times", WorkingTimeController, except: [:new, :edit]
   end
 
   # Other scopes may use custom stacks.

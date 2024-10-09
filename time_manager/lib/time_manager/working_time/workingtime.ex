@@ -17,5 +17,6 @@ defmodule TimeManager.WorkingTime.Workingtime do
     |> validate_required([:start, :end])
     |> validate_length(:start, min: 1, max: 255)
     |> validate_length(:end, min: 1, max: 255)
+    |> assoc_constraint(:user)
   end
 end

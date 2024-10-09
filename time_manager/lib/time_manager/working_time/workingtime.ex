@@ -6,6 +6,7 @@ defmodule TimeManager.WorkingTime.Workingtime do
     field :start, :naive_datetime
     field :end, :naive_datetime
     
+    
 
     belongs_to :user, TimeManager.User
     

@@ -26,7 +26,7 @@ defmodule TimeManagerWeb.WorkingtimeController do
     render(conn, :index, workingtimes: workingtimes)
   end
 
-  
+
 
   def create(conn, %{"userID" => user_id, "working_time" => working_time_params}) do
     # Ajoute l'user_id dans les paramètres de working_time
@@ -53,13 +53,19 @@ defmodule TimeManagerWeb.WorkingtimeController do
     render(conn, :show, workingtime: workingtime)
   end
 
-  def update(conn, %{"id" => id, "workingtime" => workingtime_params}) do
+  def update(conn, %{"id" => id, "working_time" => workingtime_params}) do
     workingtime = WorkingTime.get_workingtime!(id)
 
     with {:ok, %Workingtime{} = workingtime} <- WorkingTime.update_workingtime(workingtime, workingtime_params) do
       render(conn, :show, workingtime: workingtime)
+    else
+      {:error, changeset} -> 
+        conn
+        |> put_status(:unprocessable_entity)
+        |> render(TimeManagerWeb.WorkingtimeJSON, "error.json", changeset: changeset)
     end
   end
+
 
   def delete(conn, %{"id" => id}) do
     workingtime = WorkingTime.get_workingtime!(id)

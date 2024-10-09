@@ -76,16 +76,6 @@ defmodule TimeManagerWeb.WorkingtimeController do
   end
 
 
-  # get WorkingTime by user_id
-
-  def get_workingtime_by_id(conn, %{"userID" => user_id, "start" => start, "end" => end_time}) do
-    # Logique pour récupérer les workingtimes par user_id et plage de temps
-    # Exemple de logique à ajouter ici
-    workingtimes = WorkingTime.get_workingtimes_by_user_and_time_range(user_id, start, end_time)
-    render(conn, :index, workingtimes: workingtimes)
-  end
-
-
 
 
   def get_workingtime_by_id(conn, %{"userID" => user_id}) do

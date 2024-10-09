@@ -9,7 +9,7 @@ defmodule TimeManager.WorkingTime.Workingtime do
     
 
     belongs_to :user, TimeManager.User
-    
+
     timestamps(type: :utc_datetime)
   end
 

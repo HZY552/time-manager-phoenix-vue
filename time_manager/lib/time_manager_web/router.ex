@@ -24,13 +24,13 @@ defmodule TimeManagerWeb.Router do
     pipe_through :api
 
     resources "/users", UserController, except: [:new, :edit]
-    # Routes pour le model workingtime
 
+    # Routes pour le model workingtime
     get "/workingtimes", WorkingtimeController, :index
-    get "/workingtime/:userID/:id", WorkingtimeController, :show
-    post "/workingtime/:userID", WorkingtimeController, :create
-    put "/workingtime/:id", WorkingtimeController, :update
-    delete "/workingtime/:id", WorkingtimeController, :delete
+    get "/workingtimes/:userID/:id", WorkingtimeController, :show
+    post "/workingtimes/:userID", WorkingtimeController, :create
+    put "/workingtimes/:id", WorkingtimeController, :update
+    delete "/workingtimes/:id", WorkingtimeController, :delete
   end
 
   if Application.compile_env(:time_manager, :dev_routes) do

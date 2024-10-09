@@ -67,21 +67,3 @@ defmodule TimeManagerWeb.ClockController do
     end
   end
 end
-
-
-#   def create(conn, %{"user_id" => user_id, "clock" => clock_params}) do
-#     user_id = String.to_integer(user_id)
-
-#     case TimeTracking.create_clock_for_user(user_id, clock_params) do
-#       {:ok, clock} ->
-#         clock = TimeManager.Repo.preload(clock, :user)
-#         conn
-#         |> put_status(:created)
-#         |> json(clock)
-
-#       {:error, %Ecto.Changeset{} = changeset} ->
-#         conn
-#         |> put_status(:unprocessable_entity)
-#         |> json(%{errors: changeset})
-#     end
-#   end

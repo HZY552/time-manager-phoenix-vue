@@ -20,5 +20,7 @@ defmodule TimeManager.Clock.Clocks do
     |> cast(attrs, [:time, :status, :user_id])
     |> validate_required([:time, :status, :user_id])
     |> validate_inclusion(:status, [true, false])
+    |> validate_length(:time, min: 1, max: 255)
+    |> validate_length(:status, min: 1, max: 255)
   end
 end

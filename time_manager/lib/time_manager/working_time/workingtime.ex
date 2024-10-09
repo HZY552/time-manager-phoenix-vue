@@ -17,5 +17,7 @@ defmodule TimeManager.WorkingTime.Workingtime do
     workingtime
     |> cast(attrs, [:start, :end])
     |> validate_required([:start, :end])
+    |> validate_length(:start, min: 1, max: 255)
+    |> validate_length(:end, min: 1, max: 255)
   end
 end

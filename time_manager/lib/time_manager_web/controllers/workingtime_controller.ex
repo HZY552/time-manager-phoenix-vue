@@ -26,6 +26,8 @@ defmodule TimeManagerWeb.WorkingtimeController do
     render(conn, :index, workingtimes: workingtimes)
   end
 
+  
+
   def create(conn, %{"userID" => user_id, "working_time" => working_time_params}) do
     # Ajoute l'user_id dans les paramètres de working_time
     working_time_params = Map.put(working_time_params, "user_id", user_id)

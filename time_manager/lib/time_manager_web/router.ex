@@ -26,7 +26,7 @@ defmodule TimeManagerWeb.Router do
     resources "/users", UserController, except: [:new, :edit]
     # Routes pour le model workingtime
 
-    get "/workingtimes", WorkingTimeController, :index
+    get "/workingtimes", WorkingtimeController, :index
     get "/workingtime/:userID/:id", WorkingtimeController, :show
     post "/workingtime/:userID", WorkingtimeController, :create
     put "/workingtime/:id", WorkingtimeController, :update

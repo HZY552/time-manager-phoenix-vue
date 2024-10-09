@@ -8,9 +8,6 @@ defmodule TimeManager.Accounts.User do
     field :user_name, :string
     field :email, :string
     field :password, :string
-
-    has_many :clocks, TimeManager.Clock
-    has_many :workingtimes, TimeManager.Workingtime
     
     timestamps()
   end

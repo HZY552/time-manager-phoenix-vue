@@ -5,6 +5,13 @@ defmodule TimeManager.Repo.Migrations.CreateUsers do
     create table(:users) do
       add :first_name, :string
       add :last_name, :string
+      add :user_name, :string
+      add :email, :string
+      add :password, :string
+
+
+      
+
 
       timestamps(type: :utc_datetime)
     end

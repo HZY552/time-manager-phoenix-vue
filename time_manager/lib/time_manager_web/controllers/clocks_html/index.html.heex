@@ -1,0 +1,23 @@
+<.header>
+  Listing Clocks
+  <:actions>
+    <.link href={~p"/clocks/new"}>
+      <.button>New Clocks</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.table id="clocks" rows={@clocks_collection} row_click={&JS.navigate(~p"/clocks/#{&1}")}>
+  <:col :let={clocks} label="Name"><%= clocks.name %></:col>
+  <:action :let={clocks}>
+    <div class="sr-only">
+      <.link navigate={~p"/clocks/#{clocks}"}>Show</.link>
+    </div>
+    <.link navigate={~p"/clocks/#{clocks}/edit"}>Edit</.link>
+  </:action>
+  <:action :let={clocks}>
+    <.link href={~p"/clocks/#{clocks}"} method="delete" data-confirm="Are you sure?">
+      Delete
+    </.link>
+  </:action>
+</.table>

@@ -16,6 +16,16 @@ defmodule TimeManager.Accounts do
     |> Repo.insert()
   end
 
+  def authenticate_user(email, password) do
+    user = Repo.one(from u in User, where: u.email == ^email)
+
+    if user && Argon2.verify_pass(password, user.password) do
+      {:ok, user}
+    else
+      :error
+    end
+  end
+
   def get_users_by_email_and_username(email, username) do
     query =
       from u in User,

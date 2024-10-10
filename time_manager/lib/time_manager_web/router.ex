@@ -14,6 +14,10 @@ defmodule TimeManagerWeb.Router do
     plug :accepts, ["json"]
   end
 
+  pipeline :auth do
+    plug TimeManagerWeb.Plugs.Authenticate
+  end
+
   scope "/", TimeManagerWeb do
     pipe_through :browser
 
@@ -21,7 +25,11 @@ defmodule TimeManagerWeb.Router do
   end
 
   scope "/api", TimeManagerWeb do
-    pipe_through :api
+
+    post "/users", UserController, :create
+    post "/login", SessionController, :login
+
+    pipe_through [:auth]
 
     resources "/users", UserController, except: [:new, :edit]
 

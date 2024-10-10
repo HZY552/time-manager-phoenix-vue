@@ -1,6 +1,7 @@
 defmodule TimeManager.Accounts.User do
   use Ecto.Schema
   import Ecto.Changeset
+  alias Argon2
 
   schema "users" do
     field :first_name, :string
@@ -18,8 +19,15 @@ defmodule TimeManager.Accounts.User do
     |> cast(attrs, [:first_name, :last_name, :user_name, :email, :password, :role])
     |> validate_required([:user_name, :email, :password, :role])
     |> validate_length(:user_name, min: 3, max: 50)
-    |> validate_length(:password, min: 1, max: 255)
+    |> validate_length(:password, min: 6, max: 255)
     |> validate_length(:email, min: 1, max: 50)
-    |> validate_inclusion(:role, [:admin, :user, :manager])
+    |> hash_password()
+  end
+
+  defp hash_password(changeset) do
+    case get_change(changeset, :password) do
+      nil -> changeset
+      password -> put_change(changeset, :password, Argon2.hash_pwd_salt(password))
+    end
   end
 end

@@ -9,14 +9,15 @@ defmodule TimeManagerWeb.UserJSON do
     %{data: user_to_map(user)}
   end
 
-  defp user_to_map(%User{id: id, first_name: first_name, last_name: last_name, email: email, password: password, user_name: user_name}) do
+  defp user_to_map(%User{id: id, first_name: first_name, last_name: last_name, email: email, password: password, user_name: user_name, role: role}) do
     %{
       id: id,
       first_name: first_name,
       last_name: last_name,
       user_name: user_name,
       email: email,
-      password: password
+      password: password,
+      role: role
     }
   end
 end

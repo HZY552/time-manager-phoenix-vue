@@ -20,4 +20,8 @@ defmodule TimeManagerWeb.UserJSON do
       role: role
     }
   end
+
+  def error(%{message: message}) do
+    %{error: message}
+  end
 end

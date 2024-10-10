@@ -26,10 +26,11 @@ defmodule TimeManagerWeb.Router do
 
   scope "/api", TimeManagerWeb do
 
+    pipe_through :api
+
     post "/users", UserController, :create
     post "/login", SessionController, :login
 
-    pipe_through [:auth]
 
     resources "/users", UserController, except: [:new, :edit]
 
@@ -43,6 +44,8 @@ defmodule TimeManagerWeb.Router do
     post "/workingtimes/:userID", WorkingtimeController, :create
     put "/workingtimes/:id", WorkingtimeController, :update
     delete "/workingtimes/:id", WorkingtimeController, :delete
+
+    pipe_through [:auth]
   end
 
   if Application.compile_env(:time_manager, :dev_routes) do

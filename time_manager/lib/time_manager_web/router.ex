@@ -28,7 +28,6 @@ defmodule TimeManagerWeb.Router do
     # Routes pour le model clock
     get "/clocks/:user_id", ClockController, :show
     post "/clocks/:user_id", ClockController, :create
-    resources "/working_times", WorkingTimeController, except: [:new, :edit]
 
     # Routes pour le model workingtime
     get "/workingtimes", WorkingtimeController, :index

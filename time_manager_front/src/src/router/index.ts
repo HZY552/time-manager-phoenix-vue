@@ -3,6 +3,8 @@ import Home from '../views/HomeComponent.vue';
 import User from '../views/UserComponent.vue';
 import CreateUser from '../views/CreateUserComponent.vue';
 import UpdateUser from '../views/UpdateUserComponent.vue';
+import CreateWorkingTime from '../views/CreateWorkingTimeComponent.vue';
+import GetWorkingTime from '../views/WorkingTimeComponent.vue';
 
 const routes = [
     {
@@ -25,6 +27,20 @@ const routes = [
         name: 'UpdateUser',
         component: UpdateUser
     },
+
+    {
+        path: '/workingtime/create',
+        name: 'CreateWorkingTime',
+        component: CreateWorkingTime
+    },
+
+    {
+        path: '/workingtimes',
+        name: 'GetWorkingTime',
+        component: GetWorkingTime
+    },
+
+
 ];
 
 const router = createRouter({

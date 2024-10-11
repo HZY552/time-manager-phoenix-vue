@@ -7,3 +7,4 @@ defmodule TimeManager.Repo.Migrations.AddConstraintsToUsersPassword do
     end
   end
 end
+

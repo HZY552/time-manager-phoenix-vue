@@ -58,6 +58,7 @@ const ruleFormRef = ref<FormInstance | null>(null);
 const post_loading = ref<boolean>(false);
 
 const ruleForm = reactive<RuleForm>({
+  id : 0,
   first_name: '',
   last_name: '',
   user_name: '',

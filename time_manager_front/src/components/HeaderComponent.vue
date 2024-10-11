@@ -30,7 +30,7 @@
         </el-sub-menu>
         <el-sub-menu index="2">
           <template #title>WorkingTimes</template>
-          <router-link to="/workingtime/create">
+          <router-link to="/workingtimes">
             <el-menu-item index="2-1">Show Working Time</el-menu-item>
           </router-link>
         </el-sub-menu>

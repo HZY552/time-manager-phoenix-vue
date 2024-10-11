@@ -17,6 +17,7 @@ defmodule TimeManager.Accounts.User do
   def changeset(user, attrs) do
     user
     |> cast(attrs, [:first_name, :last_name, :user_name, :email, :password, :role])
+    |> foreign_key_constraint(:id, name: "workingtimes_user_id_fkey", message: "User has associated working times and cannot be deleted.")
     |> validate_required([:user_name, :email, :password, :role])
     |> validate_length(:user_name, min: 3, max: 50)
     |> validate_length(:password, min: 6, max: 255)

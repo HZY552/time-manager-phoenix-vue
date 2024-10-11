@@ -56,4 +56,25 @@ defmodule TimeManagerWeb.UserController do
     |> put_view(TimeManagerWeb.UserJSON)
     |> render("show.json", user: user)
   end
+
+  def delete(conn, %{"id" => id}) do
+    user = Accounts.get_user!(id)
+
+    case Accounts.delete_user(user) do
+      {:ok, _user} ->
+        conn
+        |> put_status(:ok)
+        |> json(%{message: "User deleted successfully"})
+
+      {:error, %Ecto.Changeset{errors: errors}} ->
+
+        error_messages = Enum.map(errors, fn {field, {message, _}} ->
+          "#{field}: #{message}"
+        end)
+
+        conn
+        |> put_status(:unprocessable_entity)
+        |> json(%{message: "Cannot delete user. There are associated working times.", errors: error_messages})
+    end
+  end
 end

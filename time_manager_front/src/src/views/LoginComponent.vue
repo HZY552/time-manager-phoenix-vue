@@ -62,7 +62,7 @@ const submitForm = async (formEl: FormInstance | undefined) => {
         token.value = res.token;
         cookies.set("token", token);
       }).catch((err) => {
-        ElMessage.error(err.data.message);
+        ElMessage.error(err.data);
         is_loading.value = false;
       })
     }

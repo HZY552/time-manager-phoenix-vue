@@ -40,7 +40,13 @@ defmodule TimeManager.Accounts do
     |> Repo.update()
   end
 
-  def delete_user(%User{} = user) do
-    Repo.delete(user)
+  def delete_user(user) do
+    try do
+      Repo.delete(user)
+    rescue
+      Ecto.ConstraintError ->
+        changeset = Ecto.Changeset.add_error(%Ecto.Changeset{}, :base, "User has associated working times and cannot be deleted.")
+        {:error, changeset}
+    end
   end
 end

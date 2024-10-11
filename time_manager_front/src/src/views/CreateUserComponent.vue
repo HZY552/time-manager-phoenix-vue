@@ -103,7 +103,8 @@ const submitForm = async (formEl: FormInstance | undefined) => {
           password : ruleForm.password,
           first_name : ruleForm.first_name,
           last_name : ruleForm.last_name,
-          user_name : ruleForm.user_name
+          user_name : ruleForm.user_name,
+          role : "user"
         }
       }).then(() => {
         ElMessage.success("submit!");
@@ -111,6 +112,7 @@ const submitForm = async (formEl: FormInstance | undefined) => {
       }).catch(err => {
         ElMessage.error(err.response.data.message);
         post_loading.value = false;
+        console.log(err)
       })
     } else {
       ElMessage.error("Please complete the form !")

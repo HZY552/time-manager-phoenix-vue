@@ -36,7 +36,7 @@ defmodule TimeManagerWeb.UserController do
       {:error, changeset} ->
         conn
         |> put_status(:unprocessable_entity)
-        |> render("error.json", changeset: changeset)
+        |> render(TimeManagerWeb.UserJSON, "error.json", %{message: "Unable to create user"})
     end
   end
 

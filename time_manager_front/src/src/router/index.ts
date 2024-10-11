@@ -3,6 +3,7 @@ import Home from '../views/HomeComponent.vue';
 import User from '../views/UserComponent.vue';
 import CreateUser from '../views/CreateUserComponent.vue';
 import UpdateUser from '../views/UpdateUserComponent.vue';
+import Login from '../views/LoginComponent.vue';
 import CreateWorkingTime from '../views/CreateWorkingTimeComponent.vue';
 import GetWorkingTime from '../views/WorkingTimeComponent.vue';
 
@@ -26,6 +27,11 @@ const routes = [
         path: '/user/update',
         name: 'UpdateUser',
         component: UpdateUser
+    },
+    {
+        path: '/login',
+        name: 'Login',
+        component: Login
     },
 
     {

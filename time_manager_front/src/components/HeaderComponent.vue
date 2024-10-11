@@ -46,6 +46,12 @@
             <el-menu-item index="4-1">Chart Manager</el-menu-item>
           </router-link>
         </el-sub-menu>
+        <el-sub-menu index="5">
+          <template #title>Auth Manager</template>
+          <router-link to="/login">
+            <el-menu-item index="5-1">Login</el-menu-item>
+          </router-link>
+        </el-sub-menu>
       </el-menu>
     </nav>
   </header>

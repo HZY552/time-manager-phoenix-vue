@@ -6,6 +6,7 @@ import UpdateUser from '../views/UpdateUserComponent.vue';
 import Login from '../views/LoginComponent.vue';
 import CreateWorkingTime from '../views/CreateWorkingTimeComponent.vue';
 import GetWorkingTime from '../views/WorkingTimeComponent.vue';
+import DeleteUser from '../views/DeleteUserComponent.vue';
 
 const routes = [
     {
@@ -27,6 +28,11 @@ const routes = [
         path: '/user/update',
         name: 'UpdateUser',
         component: UpdateUser
+    },
+    {
+        path: '/user/delete',
+        name: 'DeleteUser',
+        component: DeleteUser
     },
     {
         path: '/login',

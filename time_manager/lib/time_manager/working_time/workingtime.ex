@@ -2,11 +2,9 @@ defmodule TimeManager.WorkingTime.Workingtime do
   use Ecto.Schema
   import Ecto.Changeset
 
-  schema "working_times" do
+  schema "workingtimes" do
     field :start, :naive_datetime
     field :end, :naive_datetime
-    
-    
 
     belongs_to :user, TimeManager.User
 

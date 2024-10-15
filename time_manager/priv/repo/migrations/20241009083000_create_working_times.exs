@@ -10,6 +10,6 @@ defmodule TimeManager.Repo.Migrations.CreateWorkingTimes do
       timestamps(type: :utc_datetime)
     end
 
-    create index(:working_times, [:user_id])
+    create index(:workingtimes, [:user_id])
   end
 end

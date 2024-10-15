@@ -33,6 +33,7 @@ interface Request {
 const ruleFormRef = ref<FormInstance | null>(null);
 const is_loading = ref<boolean>(false);
 const token = ref<string | null>(null);
+const user_role = ref<string | null>(null);
 
 const ruleForm = reactive<Request>({
   email: "",
@@ -59,14 +60,30 @@ const submitForm = async (formEl: FormInstance | undefined) => {
       }).then((res) => {
         ElMessage.success("Login successful!");
         is_loading.value = false;
-        token.value = res.token;
-        cookies.set("token", token);
+        token.value = res.data.token;
+        cookies.set("token", token.value);
+        // get user role function
+        set_user_role(res.data.user_id);
+        window.location.href = "/";
       }).catch((err) => {
         ElMessage.error(err.data);
         is_loading.value = false;
       })
     }
   });
+}
+
+const set_user_role = async (user_id : number) => {
+  axios.get('http://localhost:4000/api/users/' + user_id)
+      .then((res) => {
+        user_role.value = res.data.data.role;
+        cookies.set("role", user_role.value);
+        cookies.set('id', res.data.data.id);
+        ElMessage.success("User roles found!");
+      })
+      .catch((error) => {
+        ElMessage.error(error.response.data.message)
+      })
 }
 
 

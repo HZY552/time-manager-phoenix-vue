@@ -1,27 +1,43 @@
 <template>
-  <div class="chart-controls">
-    <button @click="previousWeek" class="nav-button">
-      <ChevronLeft size={24} />
-    </button>
-    <span class="week-display">Semaine du {{ formatDate(currentWeekStart) }}</span>
-    <button @click="nextWeek" class="nav-button">
-      <ChevronRight size={24} />
-    </button>
-  </div>
-  <div class="chart-container">
-    <Bar :key="chartKey" :options="chartOptions" :data="chartData" />
+  <div class="charts-wrapper">
+    <div class="chart-controls">
+      <button @click="toggleChartType" class="toggle-button">
+        {{ chartType === 'bar' ? 'Ligne' : 'Barre' }}
+      </button>
+      <div class="week-navigation">
+        <button @click="previousWeek" class="nav-button">
+          <ChevronLeft size={12} />
+        </button>
+        <span class="week-display">Semaine du {{ formatDate(currentWeekStart) }}</span>
+        <button @click="nextWeek" class="nav-button">
+          <ChevronRight size={12} />
+        </button>
+      </div>
+      <div class="placeholder"></div> <!-- Élément placeholder pour équilibrer la mise en page -->
+    </div>
+    <div class="charts-container">
+      <div class="main-chart">
+        <component :is="chartComponent" :key="chartKey" :options="chartOptions" :data="chartData" />
+      </div>
+      <div class="pie-chart">
+        <Pie :options="pieChartOptions" :data="pieChartData" />
+      </div>
+    </div>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { onMounted, ref, computed } from 'vue'
-import { Bar } from 'vue-chartjs'
+import { Bar, Line, Pie } from 'vue-chartjs'
 import { 
   Chart as ChartJS, 
   Title, 
   Tooltip, 
   Legend, 
   BarElement,
+  LineElement,
+  PointElement,
+  ArcElement,
   CategoryScale, 
   LinearScale 
 } from 'chart.js'
@@ -30,13 +46,24 @@ import { ElMessage } from "element-plus";
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next';
 
 ChartJS.register(
+  CategoryScale, 
+  LinearScale, 
+  BarElement,
+  LineElement,
+  PointElement,
+  ArcElement,
   Title, 
   Tooltip, 
-  Legend, 
-  BarElement,
-  CategoryScale, 
-  LinearScale
-);
+  Legend
+)
+
+const chartType = ref('bar')
+const chartComponent = computed(() => chartType.value === 'bar' ? Bar : Line)
+
+const toggleChartType = () => {
+  chartType.value = chartType.value === 'bar' ? 'line' : 'bar'
+  chartKey.value += 1;
+}
 
 const chartKey = ref(0);
 const currentWeekStart = ref(getMonday(new Date()));
@@ -50,12 +77,16 @@ const chartData = computed(() => ({
     {
       label: 'Temps de travail standard (7h)',
       backgroundColor: '#309cef',
-      data: [7, 7, 7, 7, 7]
+      borderColor: '#309cef',
+      data: [7, 7, 7, 7, 7],
+      ...(chartType.value === 'line' ? { fill: false } : {})
     },
     {
       label: 'Temps de travail réel',
       backgroundColor: '#ef7330',
-      data: getCurrentWeekData()
+      borderColor: '#ef7330',
+      data: getCurrentWeekData(),
+      ...(chartType.value === 'line' ? { fill: false } : {})
     }
   ]
 }));
@@ -96,6 +127,36 @@ const chartOptions = ref({
     }
   }
 });
+
+const pieChartData = computed(() => {
+  const totalHours = getCurrentWeekData().reduce((sum, hours) => sum + hours, 0);
+  const percentage = (totalHours / 35) * 100;
+  return {
+    labels: ['Réalisé', 'Restant'],
+    datasets: [{
+      data: [percentage, Math.max(0, 100 - percentage)],
+      backgroundColor: ['#4CAF50', '#FFA07A']
+    }]
+  };
+});
+
+const pieChartOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    tooltip: {
+      callbacks: {
+        label: function(context) {
+          return `${context.label}: ${context.parsed.toFixed(1)}%`;
+        }
+      }
+    },
+    title: {
+      display: true,
+      text: 'Pourcentage des 35h réalisées'
+    }
+  }
+};
 
 function getMonday(d) {
   d = new Date(d);
@@ -170,11 +231,37 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.charts-wrapper {
+  width: 95%;
+  margin: 20px auto;
+}
+
 .chart-controls {
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
+}
+
+.toggle-button {
+  background-color: #4CAF50;
+  border: none;
+  color: white;
+  padding: 10px 20px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 16px;
+  margin: 4px 2px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.week-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-grow: 1; /* Permet à la navigation de prendre l'espace disponible */
 }
 
 .nav-button {
@@ -184,7 +271,11 @@ onMounted(async () => {
   display: flex;
   justify-content: center;
   align-items: center;
+  background: none;
+  border: none;
+  cursor: pointer;
 }
+
 .nav-button:hover {
   background-color: #f0f0f0;
   border-radius: 50%;
@@ -195,9 +286,23 @@ onMounted(async () => {
   font-weight: bold;
 }
 
-.chart-container {
-  width: 80%;
-  height: 400px;
-  margin: 20px auto;
+.placeholder {
+  width: 100px; /* Ajustez cette valeur pour qu'elle corresponde à la largeur du bouton de basculement */
+}
+
+.charts-container {
+  display: flex;
+  justify-content: space-between;
+  height: 500px;
+}
+
+.main-chart {
+  width: 65%;
+  height: 100%;
+}
+
+.pie-chart {
+  width: 30%;
+  height: 100%;
 }
 </style>

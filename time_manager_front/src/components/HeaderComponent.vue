@@ -34,7 +34,7 @@
             <el-menu-item index="2-1">Show Working Time</el-menu-item>
           </router-link>
           <router-link to="/workingtime/create">
-            <el-menu-item index="2-1">Add Working Time</el-menu-item>
+            <el-menu-item index="2-2">Add Working Time</el-menu-item>
           </router-link>
           <router-link to="/workingtime/update">
             <el-menu-item index="2-1">Update Working Time</el-menu-item>

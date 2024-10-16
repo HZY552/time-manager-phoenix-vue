@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import { onMounted, ref, reactive } from "vue";
 import axios from "axios";
-import { ElMessage, FormRules, FormInstance } from "element-plus";
+import { ElMessageBox, ElMessage, FormRules, FormInstance } from "element-plus";
+
+
+
 
 interface FindData {
   request_user_name: string;
@@ -36,6 +39,36 @@ const ruleFindData = reactive<FindData>({
 const rulesFindForm = reactive<FormRules<FindData>>({
   request_user_name: [{ required: false, message: "Please enter a username" }],
 });
+
+const showDialog = ref(false);
+
+
+const deleteWorkingtime = async (workingtimeId: number) => {
+  try {
+    await ElMessageBox.confirm(
+      "Are you sure you want to delete this working time?",
+      "Delete Confirmation",
+      {
+        confirmButtonText: "Delete",
+        cancelButtonText: "Cancel",
+        type: "warning",
+      }
+    );
+
+    // Si l'utilisateur confirme la suppression, envoyer la requête de suppression
+    await axios.delete(`http://localhost:4000/api/workingtimes/${workingtimeId}`);
+    ElMessage.success("Working time deleted successfully!");
+
+  } catch (error) {
+    if (error !== "cancel") {
+      ElMessage.error("Failed to delete working time.");
+    } else {
+      ElMessage.info("Deletion canceled.");
+    }
+  }
+};
+
+
 
 const get_working_times = async () => {
   await axios
@@ -105,13 +138,18 @@ const submitForm = async (formEl: FormInstance | undefined) => {
   });
 };
 
-// Function to get all working times
 
 
 // On component mount, fetch all working times
 onMounted(async () => {
   await get_working_times();
+  showDialog.value = true; 
+  
 });
+
+
+
+
 </script>
 
 <template>
@@ -148,6 +186,15 @@ onMounted(async () => {
           <el-text>ID : {{ workingtime.id }}</el-text>
           <el-text>Start Time : {{ workingtime.start }}</el-text>
           <el-text>End Time : {{ workingtime.end }}</el-text>
+          <el-button type="danger" @click="deleteWorkingtime(workingtime.id)">
+            <i class="bi bi-trash"></i> <!-- Bootstrap trash icon -->
+          </el-button>
+
+          <el-button type="warning" @click="deleteWorkingtime(workingtime.id)">
+            <i class="bi bi-pencil"></i> <!-- Bootstrap trash icon -->
+          </el-button>
+
+
         </div>
       </el-card>
     </div>
@@ -167,4 +214,13 @@ onMounted(async () => {
       <el-text class="fs-3 fw-bold">No Working Times Found!</el-text>
     </div>
   </div>
+
+
+  
+
+
 </template>
+
+
+
+

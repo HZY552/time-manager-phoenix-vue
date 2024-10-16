@@ -43,7 +43,10 @@ import {
 } from 'chart.js'
 import axios from "axios";
 import { ElMessage } from "element-plus";
-import { ChevronLeft, ChevronRight } from 'lucide-vue-next';
+import { ChevronLeft, ChevronRight} from 'lucide-vue-next';
+import { useCookies } from "vue3-cookies";
+
+
 
 ChartJS.register(
   CategoryScale, 
@@ -59,6 +62,8 @@ ChartJS.register(
 
 const chartType = ref('bar')
 const chartComponent = computed(() => chartType.value === 'bar' ? Bar : Line)
+const { cookies } = useCookies();
+const user_id = ref<string | null>(null);
 
 const toggleChartType = () => {
   chartType.value = chartType.value === 'bar' ? 'line' : 'bar'
@@ -207,7 +212,13 @@ function getCurrentWeekData() {
 
 async function fetchWorkingTimeData() {
   try {
-    const res = await axios.get('http://localhost:4000/api/workingtimes');
+    if (!user_id.value) {
+      user_id.value = cookies.get("id");
+      if (!user_id.value) {
+        throw new Error("User ID not found in cookies");
+      }
+    }
+    const res = await axios.get(`http://localhost:4000/api/workingtimes/${user_id.value}`);
     workingTimeData.value = res.data.data;
     chartKey.value += 1;
   } catch (error) {

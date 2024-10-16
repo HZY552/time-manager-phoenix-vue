@@ -1,6 +1,5 @@
 <template>
   <div class="d-flex flex-column justify-content-center align-items-center gap-3 mt-2 w-100">
-    <el-text class="fs-3 fw-bold">TIME MANAGER</el-text>
     <div class="d-flex flex-row justify-content-between align-items-center gap-2 w-50" v-if="role === 'user'" style="margin: 0 auto;">
       <el-button @click="get_current_time" type="success" size="large" style="margin: 0 auto;" v-if="current_date === null">Get Current Time</el-button>
       <el-button @click="set_start_time" type="success" size="large" style="margin: 0 auto;" v-if="start_show && current_date !== null">Start Work</el-button>

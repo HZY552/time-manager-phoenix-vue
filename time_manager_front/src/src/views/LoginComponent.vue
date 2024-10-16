@@ -73,18 +73,18 @@ const submitForm = async (formEl: FormInstance | undefined) => {
   });
 }
 
-const set_user_role = async (user_id : number) => {
-  axios.get('http://localhost:4000/api/users/' + user_id)
-      .then((res) => {
-        user_role.value = res.data.data.role;
-        cookies.set("role", user_role.value);
-        cookies.set('id', res.data.data.id);
-        ElMessage.success("User roles found!");
-      })
-      .catch((error) => {
-        ElMessage.error(error.response.data.message)
-      })
-}
+  const set_user_role = async (user_id : number) => {
+    axios.get('http://localhost:4000/api/users/' + user_id)
+        .then((res) => {
+          user_role.value = res.data.data.role;
+          cookies.set("role", user_role.value);
+          cookies.set('id', res.data.data.id);
+          ElMessage.success("User roles found!");
+        })
+        .catch((error) => {
+          ElMessage.error(error.response.data.message)
+        })
+  }
 
 
 </script>

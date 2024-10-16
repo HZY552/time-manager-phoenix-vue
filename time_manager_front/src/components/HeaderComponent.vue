@@ -1,5 +1,5 @@
 <template>
-  <header class="p-4">
+  <header class="p-4" :class="{ 'dark-mode': isDarkMode }">
     <nav class="d-flex flex-row justify-content-around align-items-center gap-2 w-100">
       <el-menu
           :default-active="activeIndex"
@@ -7,6 +7,9 @@
           mode="horizontal"
           :ellipsis="false"
           @select="handleSelect"
+          :background-color="isDarkMode ? '#333' : '#fff'"
+          :text-color="isDarkMode ? '#fff' : '#303133'"
+          :active-text-color="isDarkMode ? '#409EFF' : '#409EFF'"
       >
         <el-menu-item index="0">
           <router-link to="/">
@@ -59,10 +62,11 @@
           Logout
         </el-button>
       </el-menu>
-
     </nav>
   </header>
 </template>
+
+
 <script lang="ts" setup>
 import {onMounted, ref} from 'vue';
 import {useCookies} from "vue3-cookies";
@@ -72,6 +76,9 @@ import {ElMessage} from "element-plus";
 
 const activeIndex = ref('1');
 const cookies = useCookies();
+const isDarkMode = ref(false);
+
+
 
 interface User {
   id: number;
@@ -81,6 +88,8 @@ interface User {
   last_name: string;
   user_name: string;
 }
+
+
 
 
 const handleSelect = (key: string, keyPath: string[]) => {
@@ -101,6 +110,8 @@ onMounted(async () => {
     window.location.href = "/login";
   }
 
+  isDarkMode.value = localStorage.getItem('darkMode') === 'true';
+  updateTheme();
   await get_user_info();
 })
 
@@ -112,6 +123,15 @@ const get_user_info = async () => {
   })
 }
 
+
+const updateTheme = () => {
+  if (isDarkMode.value) {
+    document.documentElement.classList.add('dark-mode');
+  } else {
+    document.documentElement.classList.remove('dark-mode');
+  }
+};
+
 const logout = () => {
   cookies.cookies.remove('token');
   cookies.cookies.remove('id');
@@ -121,8 +141,30 @@ const logout = () => {
 }
 
 </script>
-<style>
+
+<style scoped>
 .el-menu--horizontal > .el-menu-item:nth-child(1) {
   margin-right: auto;
+}
+
+/* Styles pour le mode sombre */
+.dark-mode .el-menu {
+  background-color: #333 !important;
+  color: #fff !important;
+}
+
+.dark-mode .el-menu-item,
+.dark-mode .el-sub-menu__title {
+  color: #fff !important;
+}
+
+.dark-mode .el-menu-item:hover,
+.dark-mode .el-menu-item:focus,
+.dark-mode .el-sub-menu__title:hover {
+  background-color: #555 !important;
+}
+
+.dark-mode .el-menu-item.is-active {
+  color: #409EFF !important;
 }
 </style>

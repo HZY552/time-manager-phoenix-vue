@@ -2,6 +2,23 @@ import Config
 
 # Configure your database
 config :time_manager, TimeManager.Repo,
+#  Prod Docker
+#  username: "postgres",
+#  password: "REDACTED",
+#  hostname: "database",
+#  database: "time_manager_db",
+#  stacktrace: true,
+#  show_sensitive_data_on_connection_error: true,
+#  pool_size: 10
+
+#  Dev Local
+       username: "postgres",
+       password: "REDACTED",
+       hostname: "localhost",
+       database: "time_manager",
+       stacktrace: true,
+       show_sensitive_data_on_connection_error: true,
+       pool_size: 10
   username: "postgres",
   password: "REDACTED",
   hostname: "localhost",
@@ -19,7 +36,7 @@ config :time_manager, TimeManager.Repo,
 config :time_manager, TimeManagerWeb.Endpoint,
   # Binding to loopback ipv4 address prevents access from other machines.
   # Change to `ip: {0, 0, 0, 0}` to allow access from other machines.
-  http: [ip: {127, 0, 0, 1}, port: 4000],
+  http: [ip: {0, 0, 0, 0}, port: 4000],
   check_origin: false,
   code_reloader: true,
   debug_errors: true,

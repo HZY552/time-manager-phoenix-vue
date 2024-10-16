@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "serve": "vue-cli-service serve",
+    "serve": "vue-cli-service serve --host 0.0.0.0",
     "build": "vue-cli-service build",
     "lint": "vue-cli-service lint"
   },
@@ -15,6 +15,7 @@
     "core-js": "^3.8.3",
     "cors": "^2.8.5",
     "element-plus": "^2.8.4",
+    "lucide-vue-next": "^0.453.0",
     "vue-chartjs": "^5.3.1",
     "vue-chartmaker": "^1.4.4",
     "vue-class-component": "^8.0.0-0",

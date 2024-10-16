@@ -31,7 +31,6 @@ defmodule TimeManagerWeb.Router do
     post "/users", UserController, :create
     post "/login", SessionController, :login
 
-
     resources "/users", UserController, except: [:new, :edit]
 
     # Routes pour le model clock

@@ -14,6 +14,10 @@ defmodule TimeManagerWeb.Router do
     plug :accepts, ["json"]
   end
 
+  pipeline :auth do
+    plug TimeManagerWeb.Plugs.Authenticate
+  end
+
   scope "/", TimeManagerWeb do
     pipe_through :browser
 
@@ -21,25 +25,30 @@ defmodule TimeManagerWeb.Router do
   end
 
   scope "/api", TimeManagerWeb do
+
     pipe_through :api
 
-    get "/users", UserController, :index
+    post "/users", UserController, :create
+    post "/login", SessionController, :login
 
     resources "/users", UserController, except: [:new, :edit]
+
+    # Routes pour le model clock
+    get "/clocks/:user_id", ClockController, :show
+    post "/clocks/:user_id", ClockController, :create
+
+    # Routes pour le model workingtime
+    get "/workingtimes", WorkingtimeController, :index
+    get "/workingtimes/:userID/:id", WorkingtimeController, :show
+    get "/workingtimes/:userID", WorkingtimeController, :get_workingtime_by_id
+    post "/workingtimes/:userID", WorkingtimeController, :create
+    put "/workingtimes/:id", WorkingtimeController, :update
+    delete "/workingtimes/:id", WorkingtimeController, :delete
+
+    pipe_through [:auth]
   end
 
-  # Other scopes may use custom stacks.
-  # scope "/api", TimeManagerWeb do
-  #   pipe_through :api
-  # end
-
-  # Enable LiveDashboard and Swoosh mailbox preview in development
   if Application.compile_env(:time_manager, :dev_routes) do
-    # If you want to use the LiveDashboard in production, you should put
-    # it behind authentication and allow only admins to access it.
-    # If your application does not have an admins-only section yet,
-    # you can use Plug.BasicAuth to set up some basic authentication
-    # as long as you are also using SSL (which you should anyway).
     import Phoenix.LiveDashboard.Router
 
     scope "/dev" do

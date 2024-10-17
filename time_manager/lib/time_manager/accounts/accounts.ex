@@ -16,6 +16,16 @@ defmodule TimeManager.Accounts do
     |> Repo.insert()
   end
 
+  def authenticate_user(email, password) do
+    user = Repo.one(from u in User, where: u.email == ^email)
+
+    if user && Argon2.verify_pass(password, user.password) do
+      {:ok, user}
+    else
+      :error
+    end
+  end
+
   def get_users_by_email_and_username(email, username) do
     query =
       from u in User,
@@ -30,7 +40,13 @@ defmodule TimeManager.Accounts do
     |> Repo.update()
   end
 
-  def delete_user(%User{} = user) do
-    Repo.delete(user)
+  def delete_user(user) do
+    try do
+      Repo.delete(user)
+    rescue
+      Ecto.ConstraintError ->
+        changeset = Ecto.Changeset.add_error(%Ecto.Changeset{}, :base, "User has associated working times and cannot be deleted.")
+        {:error, changeset}
+    end
   end
 end

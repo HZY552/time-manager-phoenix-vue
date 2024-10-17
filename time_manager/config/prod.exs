@@ -6,7 +6,14 @@ import Config
 # which you should run after static files are built and
 # before starting your production server.
 config :time_manager, TimeManagerWeb.Endpoint,
-  cache_static_manifest: "priv/static/cache_manifest.json"
+  cache_static_manifest: "priv/static/cache_manifest.json",
+  username: "postgres",
+  password: "REDACTED",
+  hostname: "database",
+  database: "time_manager_db",
+  stacktrace: true,
+  show_sensitive_data_on_connection_error: true,
+  pool_size: 10
 
 # Configures Swoosh API Client
 config :swoosh, api_client: Swoosh.ApiClient.Finch, finch_name: TimeManager.Finch

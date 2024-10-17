@@ -58,7 +58,7 @@
         <router-link to="/user/create" v-if="!user_load">
           <el-menu-item index="5-1">Register</el-menu-item>
         </router-link>
-        <el-button type="danger" size="large" @click="logout">
+        <el-button   class="logout-button" type="danger" size="large" @click="logout">
           Logout
         </el-button>
       </el-menu>
@@ -167,4 +167,17 @@ const logout = () => {
 .dark-mode .el-menu-item.is-active {
   color: #409EFF !important;
 }
+
+.logout-button {
+  height: calc(60px - 2px); /* Correspond à la taille réduite de la nav */
+  line-height: calc(60px - 2px); /* Pour centrer verticalement le texte */
+  background-color: #ff4d4f; /* Couleur du bouton de déconnexion */
+  color: white; /* Texte en blanc */
+  border-radius: 5px; /* Optionnel : arrondi des coins */
+}
+
+.logout-button:hover {
+  background-color: #e64545; /* Changement de couleur au survol */
+}
+
 </style>

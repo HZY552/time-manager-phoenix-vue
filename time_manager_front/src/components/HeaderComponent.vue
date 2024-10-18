@@ -36,12 +36,8 @@
           <router-link to="/workingtime/create">
             <el-menu-item index="2-2">Add Working Time</el-menu-item>
           </router-link>
-          <router-link to="/workingtime/update">
-            <el-menu-item index="2-1">Update Working Time</el-menu-item>
-          </router-link>
-          <router-link to="/workingtime/delete">
-            <el-menu-item index="2-1">Delete Working Time</el-menu-item>
-          </router-link>
+          
+          
           
         </el-sub-menu>
         <el-sub-menu index="3" v-if="user_role === 'admin' || user_role === 'manager'">

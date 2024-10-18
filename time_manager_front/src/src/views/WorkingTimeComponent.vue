@@ -2,6 +2,8 @@
 import { onMounted, ref, reactive } from "vue";
 import axios from "axios";
 import { ElMessageBox, ElMessage, FormRules, FormInstance } from "element-plus";
+import router from "../router";
+
 
 
 
@@ -40,7 +42,9 @@ const rulesFindForm = reactive<FormRules<FindData>>({
   request_user_name: [{ required: false, message: "Please enter a username" }],
 });
 
-const showDialog = ref(false);
+
+
+
 
 
 const deleteWorkingtime = async (workingtimeId: number) => {
@@ -101,6 +105,14 @@ const select_user = (user_id: number) => {
   ElMessage.success("User selected and working times filtered!");
 };
 
+
+const navigateToUpdate = (id: number) => {
+  
+  router.push({ name: 'UpdateWorkingTime', params: { id } });
+};
+
+
+
 // Function to handle form submission and find users by username
 const submitForm = async (formEl: FormInstance | undefined) => {
   if (!formEl) {
@@ -143,7 +155,7 @@ const submitForm = async (formEl: FormInstance | undefined) => {
 // On component mount, fetch all working times
 onMounted(async () => {
   await get_working_times();
-  showDialog.value = true; 
+  
   
 });
 
@@ -190,9 +202,10 @@ onMounted(async () => {
             <i class="bi bi-trash"></i> <!-- Bootstrap trash icon -->
           </el-button>
 
-          <el-button type="warning" @click="deleteWorkingtime(workingtime.id)">
-            <i class="bi bi-pencil"></i> <!-- Bootstrap trash icon -->
+          <el-button type="warning" @click="navigateToUpdate(workingtime.id)">
+            <i class="bi bi-pencil"></i>
           </el-button>
+
 
 
         </div>

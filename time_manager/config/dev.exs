@@ -12,13 +12,7 @@ config :time_manager, TimeManager.Repo,
 #  pool_size: 10
 
 #  Dev Local
-       username: "postgres",
-       password: "REDACTED",
-       hostname: "localhost",
-       database: "time_manager",
-       stacktrace: true,
-       show_sensitive_data_on_connection_error: true,
-       pool_size: 10
+  
   username: "postgres",
   password: "REDACTED",
   hostname: "localhost",

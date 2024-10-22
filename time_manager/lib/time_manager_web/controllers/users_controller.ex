@@ -63,4 +63,11 @@ defmodule TimeManagerWeb.UsersController do
     |> put_flash(:info, "Users deleted successfully.")
     |> redirect(to: ~p"/users")
   end
+
+  // get all users wich worked in this time
+  def get_users_by_workingtime(conn, %{"start" => start_time, "end" => end_time}) do
+    users = WorkingTime.get_users_by_workingtime(start_time, end_time)
+    render(conn, :index, users: users)
+  end
+
 end

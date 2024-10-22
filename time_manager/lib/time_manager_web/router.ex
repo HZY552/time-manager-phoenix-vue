@@ -41,6 +41,7 @@ defmodule TimeManagerWeb.Router do
     get "/workingtimes", WorkingtimeController, :index
     get "/workingtimes/:userID/:id", WorkingtimeController, :show
     get "/workingtimes/:userID", WorkingtimeController, :get_workingtime_by_id
+    get "/users/by_workingtime", UserController, :get_users_by_workingtime
     post "/workingtimes/:userID", WorkingtimeController, :create
     put "/workingtimes/:id", WorkingtimeController, :update
     delete "/workingtimes/:id", WorkingtimeController, :delete

@@ -39,4 +39,16 @@ defmodule TimeManager.WorkingTime do
     from(w in Workingtime, where: w.user_id == ^user_id)
     |> Repo.all()
     end
+
+    def get_users_by_workingtime(start_time, end_time) do
+      from(u in User,
+        join: wt in assoc(u, :workingtimes),
+        where: wt.start >= ^start_time and wt.end <= ^end_time,
+        select: u
+      )
+      |> Repo.all()
+    end
+
+
+
 end

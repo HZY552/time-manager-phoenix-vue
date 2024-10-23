@@ -53,6 +53,7 @@ const submitForm = async (formEl: FormInstance | undefined) => {
   await formEl.validate((valid) => {
     if (valid) {
       is_loading.value = true;
+
       axios.post('http://localhost:4000/api/login',{
         email : ruleForm.email,
         password : ruleForm.password

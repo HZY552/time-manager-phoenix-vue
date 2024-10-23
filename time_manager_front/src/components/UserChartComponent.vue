@@ -280,7 +280,9 @@ const fetchWorkingTimeData = async () => {
   tableLoading.value = true;
   try {
     const userId = cookies.cookies.get('id');
-    const res = await axios.get(`http://localhost:4000/api/workingtimes/${userId}`);
+    const res = await axios.get(`http://localhost:4000/api/workingtimes/${userId}`,{
+      withCredentials: true
+    });
     workingTimeData.value = res.data.data;
     groupedWorkingtimes.value = groupWorkingTimesByDate(res.data.data);
     chartKey.value += 1;

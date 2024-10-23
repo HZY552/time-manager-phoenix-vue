@@ -19,7 +19,7 @@ defmodule TimeManager.Accounts do
   def authenticate_user(email, password) do
     user = Repo.one(from u in User, where: u.email == ^email)
 
-    if user && Argon2.verify_pass(password, user.password) do
+    if user && Bcrypt.verify_pass(password, user.password) do
       {:ok, user}
     else
       :error

@@ -93,3 +93,7 @@ config :phoenix_live_view,
 
 # Disable swoosh api client as it is only required for production adapters.
 config :swoosh, :api_client, false
+
+config :joken, default_signer: "REDACTED"
+
+config :logger, :console, format: "$time $metadata[$level] $message\n", metadata: [:request_id], level: :debug

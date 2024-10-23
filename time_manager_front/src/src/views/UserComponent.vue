@@ -78,7 +78,9 @@ const select_user_id = ref<number>(null);
 const show_graph = ref<boolean>(false);
 
 const get_users = async () => {
-  await axios.get("http://localhost:4000/api/users")
+  await axios.get("http://localhost:4000/api/users",{
+    withCredentials: true
+  })
       .then((res) => {
         users.value = res.data.data;
         ElMessage.success("Users found!");
@@ -90,7 +92,9 @@ const get_users = async () => {
 const get_working_time_by_user = async (id: number) => {
   select_user_id.value = id;
   show_working_time.value = true;
-  await axios.get(`http://localhost:4000/api/workingtimes/` + id).then((res) => {
+  await axios.get(`http://localhost:4000/api/workingtimes/` + id,{
+    withCredentials: true
+  }).then((res) => {
     list_working_times.value = res.data.data;
     ElMessage.success("Working times found!");
   }).catch((error) => {

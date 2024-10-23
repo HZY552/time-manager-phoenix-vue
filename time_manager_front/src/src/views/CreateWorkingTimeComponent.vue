@@ -49,7 +49,10 @@ const submitForm = async (formEl: FormInstance | null, userID: number) => {
             end: ruleForm.end_time,
             user_id: userID 
           }
-        });
+        },
+            {
+              withCredentials: true
+            });
         ElMessage.success("Form submitted successfully!");
       } catch (err) {
         ElMessage.error(err.response.data.message);
@@ -61,10 +64,6 @@ const submitForm = async (formEl: FormInstance | null, userID: number) => {
   });
 };
 </script>
-
-
-
-
 
 <template>
     <div>

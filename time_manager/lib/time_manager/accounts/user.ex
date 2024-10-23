@@ -61,5 +61,8 @@ defmodule TimeManager.Accounts.User do
       changeset
     end
   end
+<<<<<<< HEAD
 
+=======
+>>>>>>> cb2a7fa91ba373b25bd1efb0bd6d554ce2d24d63
 end

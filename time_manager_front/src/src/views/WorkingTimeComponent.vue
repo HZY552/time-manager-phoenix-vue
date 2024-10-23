@@ -65,8 +65,12 @@ const rulesFindForm = reactive<FormRules<FindData>>({
   request_user_name: [{ required: false, message: "Please enter a username" }],
 });
 
-const formatDate = (dateString: string) => {
-  return dayjs(dateString).format('DD/MM/YYYY HH:mm');
+// const formatDate = (dateString: string) => {
+//   return dayjs(dateString).format('DD/MM/YYYY HH:mm');
+// };
+
+const formatHour = (dateString: string) => {
+  return dayjs(dateString).format('HH:mm');
 };
 
 const formatDateOnly = (dateString: string) => {
@@ -285,12 +289,12 @@ onMounted(async () => {
         <template v-for="index in 3" :key="index">
           <el-table-column :label="`Start ${index}`" min-width="160">
             <template #default="{ row }">
-              {{ row.periods[index - 1] ? formatDate(row.periods[index - 1].start) : '-' }}
+              {{ row.periods[index - 1] ? formatHour(row.periods[index - 1].start) : '-' }}
             </template>
           </el-table-column>
           <el-table-column :label="`End ${index}`" min-width="160">
             <template #default="{ row }">
-              {{ row.periods[index - 1] ? formatDate(row.periods[index - 1].end) : '-' }}
+              {{ row.periods[index - 1] ? formatHour(row.periods[index - 1].end) : '-' }}
             </template>
           </el-table-column>
           <el-table-column :label="`Actions ${index}`" width="100">

@@ -162,6 +162,8 @@ const submitForm = async (formEl: FormInstance | undefined) => {
           role: "user",
           manager_id: ruleForm.manager_id
         }
+      },{
+        withCredentials: true
       }).then(() => {
         ElMessage.success("submit!");
         post_loading.value = false;

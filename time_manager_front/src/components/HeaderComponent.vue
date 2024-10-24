@@ -73,11 +73,9 @@ import {useCookies} from "vue3-cookies";
 import axios from "axios";
 import {ElMessage} from "element-plus";
 
-
 const activeIndex = ref('1');
 const cookies = useCookies();
 const isDarkMode = ref(false);
-
 
 
 interface User {
@@ -89,24 +87,19 @@ interface User {
   user_name: string;
 }
 
-
-
-
 const handleSelect = (key: string, keyPath: string[]) => {
   console.log(key, keyPath)
 };
 
 const user_role = ref<string | null>(null);
-const token = ref<string | null>(null);
 const user_load = ref<User | null>(null);
 const user_id = ref<number | null>(null);
 
 onMounted(async () => {
   user_role.value = cookies.cookies.get('role');
-  token.value = cookies.cookies.get('token');
   user_id.value = cookies.cookies.get('id');
 
-  if (user_role.value === undefined || token.value === undefined) {
+  if (user_role.value === undefined ||  user_id.value === undefined) {
     window.location.href = "/login";
   }
 
@@ -116,11 +109,16 @@ onMounted(async () => {
 })
 
 const get_user_info = async () => {
-  await axios.get('http://localhost:4000/api/users/' + user_id.value).then((res) => {
-    user_load.value = res.data.data;
-  }).catch(() => {
-    ElMessage.error('Not Found User ! ')
-  })
+  if (user_role.value && user_id.value) {
+    await axios.get('http://localhost:4000/api/users/' + user_id.value,
+        {
+          withCredentials: true
+        }).then((res) => {
+      user_load.value = res.data.data;
+    }).catch(() => {
+      ElMessage.error('Not Found User ! ')
+    })
+  }
 }
 
 
@@ -133,9 +131,9 @@ const updateTheme = () => {
 };
 
 const logout = () => {
-  cookies.cookies.remove('token');
   cookies.cookies.remove('id');
   cookies.cookies.remove('role');
+  user_load.value = null;
 
   window.location.href = "/login";
 }

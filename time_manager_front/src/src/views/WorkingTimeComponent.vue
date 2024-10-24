@@ -135,7 +135,9 @@ const groupedWorkingtimes = computed(() => {
 
 const fetchUserInfo = async (userId: number) => {
   try {
-    const response = await axios.get(`http://localhost:4000/api/users/${userId}`);
+    const response = await axios.get(`http://localhost:4000/api/users/${userId}`,{
+      withCredentials: true
+    });
     return response.data.data;
   } catch (error) {
     console.error(`Error fetching user ${userId}:`, error);
@@ -146,7 +148,9 @@ const fetchUserInfo = async (userId: number) => {
 const get_working_times = async () => {
   tableLoading.value = true;
   try {
-    const res = await axios.get("http://localhost:4000/api/workingtimes");
+    const res = await axios.get("http://localhost:4000/api/workingtimes",{
+      withCredentials: true
+    });
     const workingTimesData = res.data.data;
     
     const workingTimesWithUsers = await Promise.all(
@@ -186,11 +190,18 @@ const updateWorkingTime = async () => {
           start: editForm.value.start,
           end: editForm.value.end
         }
-      }
+      },
+        {
+          withCredentials: true
+        }
     );
     ElMessage.success("Working time updated successfully!");
     editDialogVisible.value = false;
+<<<<<<< HEAD
     get_working_times();
+=======
+    await get_working_times(); // Refresh the data
+>>>>>>> main
   } catch (error) {
     ElMessage.error("Failed to update working time!");
   }
@@ -211,7 +222,9 @@ const submitForm = async (formEl: FormInstance | undefined) => {
     if (valid && ruleFindData.request_user_name) {
       request_url.value = "http://localhost:4000/api/users/?username=" + ruleFindData.request_user_name;
       
-      axios.get(request_url.value)
+      axios.get(request_url.value,{
+        withCredentials: true
+      })
         .then((res) => {
           users.value = res.data.data;
           if (users.value.length === 1) {

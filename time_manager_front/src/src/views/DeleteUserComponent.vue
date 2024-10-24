@@ -89,7 +89,9 @@ const submitForm = async (formEl: FormInstance | undefined) => {
         request_url.value = "http://localhost:4000/api/users/?email=" + ruleFindData.request_email + "&username=" + ruleFindData.request_user_name;
       }
 
-      axios.get(request_url.value).then((res) => {
+      axios.get(request_url.value,{
+        withCredentials: true
+      }).then((res) => {
         users.value = res.data.data;
       }).catch((error) => {
         ElMessage.error(error.data)
@@ -105,7 +107,9 @@ const delete_user = async (user_id : number) => {
     ElMessage.error('Not found User Id ! ');
   }
 
-  axios.delete('http://localhost:4000/api/users/' + user_id).then(() => {
+  axios.delete('http://localhost:4000/api/users/' + user_id,{
+    withCredentials: true
+  }).then(() => {
     ElMessage.success("User Deleted Successfully!");
   }).catch((error) => {
     ElMessage.error(error.response.data.message)

@@ -15,11 +15,8 @@ import UserChartComponent from "@/components/UserChartComponent.vue";
 import axios from "axios";
 import {onMounted,ref} from "vue";
 import {ElMessage} from "element-plus";
-import { useCookies } from "vue3-cookies";
 
-const token = ref<string | null>(null);
 const role = ref<string | null>(null);
-const cookies = useCookies();
 const start_show = ref<boolean>(true);
 const user_id = ref<string | null>(null);
 const current_date = ref<TimeApi | null>(null);
@@ -42,31 +39,8 @@ interface TimeApi {
   client_ip : string;
 }
 
-const check_user_login = async () => {
-  axios.get('http://localhost:8080/login').then((res) => {
-    token.value = res.data.data.token;
-    ElMessage.success('Login successfully!');
-  }).catch((error) => {
-    ElMessage.error(error);
-    document.location.href = "/login";
-  })
-}
-
-const check_token_from_cookies = async () => {
-  token.value = cookies.cookies.get('token');
-  role.value = cookies.cookies.get('role');
-  user_id.value = cookies.cookies.get('id');
-}
-
 onMounted(async () => {
-  await check_token_from_cookies();
 
-  if (token.value){
-    ElMessage.success('User Checked');
-  }else{
-    ElMessage.error('User Checked');
-    await check_user_login();
-  }
 
 })
 
@@ -80,10 +54,7 @@ const set_start_time = async () => {
         status : true
       }
     },{
-      headers: {
-        'Authorization': 'Bearer YOUR_TOKEN_HERE',
-        'Accept': 'application/json'
-      }
+      withCredentials: true
     }).then(() => {
       ElMessage.success('Start Time');
       start_show.value = false;

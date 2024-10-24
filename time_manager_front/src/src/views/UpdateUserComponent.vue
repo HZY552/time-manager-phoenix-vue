@@ -174,7 +174,9 @@ const submitForm = async (formEl: FormInstance | undefined) => {
         request_url.value = "http://localhost:4000/api/users/?email=" + ruleFindData.request_email + "&username=" + ruleFindData.request_user_name;
       }
 
-      axios.get(request_url.value).then((res) => {
+      axios.get(request_url.value,{
+        withCredentials: true
+      }).then((res) => {
         users.value = res.data.data;
       }).catch((error) => {
         ElMessage.error(error.data)
@@ -198,6 +200,18 @@ const select_user = (user_id: number) => {
     }).catch((error) => {
       ElMessage.error(error.data)
     })
+  axios.get(`http://localhost:4000/api/users/${user_id}`,{
+    withCredentials: true
+  })
+      .then((res) => {
+        ruleUserData.first_name = res.data.data.first_name;
+        ruleUserData.last_name = res.data.data.last_name;
+        ruleUserData.user_name = res.data.data.user_name;
+        ruleUserData.password = res.data.data.password;
+        ruleUserData.email = res.data.data.email;
+  }).catch((error) => {
+    ElMessage.error(error.data)
+  })
 }
 
 const update_user = async (formEl: FormInstance | undefined) => {
@@ -217,6 +231,8 @@ const update_user = async (formEl: FormInstance | undefined) => {
           first_name: ruleUserData.first_name,
           manager_id: ruleUserData.manager_id
         }
+      },{
+        withCredentials: true
       }).then(() => {
         ElMessage.success('Update success !');
         select_user_id.value = null;

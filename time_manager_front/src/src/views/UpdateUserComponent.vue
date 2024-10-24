@@ -55,6 +55,23 @@
             <el-input v-model="ruleUserData.first_name"></el-input>
           </el-form-item>
         </div>
+        <el-form-item prop="manager_id" class="w-100">
+          <el-text>Manager</el-text>
+          <el-select
+            v-model="ruleUserData.manager_id"
+            class="w-100"
+            placeholder="Select a manager"
+            clearable
+          >
+            <el-option
+              v-for="manager in managers"
+              :key="manager.id"
+              :label="`${manager.first_name} ${manager.last_name}`"
+              :value="manager.id"
+            >
+            </el-option>
+          </el-select>
+        </el-form-item>
         <el-form-item prop="password" class="w-100">
           <el-text>Password</el-text>
           <el-input v-model="ruleUserData.password" type="password" disabled></el-input>
@@ -64,10 +81,10 @@
     </div>
   </div>
 </template>
-<script lang="ts" setup>
 
-import {reactive, ref} from "vue";
-import {ElMessage, FormInstance, FormRules} from 'element-plus'
+<script lang="ts" setup>
+import { reactive, ref, onMounted } from "vue";
+import { ElMessage, FormInstance, FormRules } from 'element-plus'
 import axios from "axios";
 
 interface FindData {
@@ -81,12 +98,14 @@ interface User {
   last_name: string,
   user_name: string,
   password: string,
-  email: string
+  email: string,
+  manager_id: number | null
 }
 
 const ruleFindFormRef = ref<FormInstance | null>(null);
 const ruleUserFormRef = ref<FormInstance | null>(null);
 const users = ref<User[]>([]);
+const managers = ref<Array<any>>([]);
 const request_url = ref<string>(null);
 const select_user_id = ref<number>(null);
 
@@ -96,11 +115,13 @@ const ruleFindData = reactive<FindData>({
 })
 
 const ruleUserData = reactive<User>({
+  id: 0,
   first_name: "",
   last_name: "",
   user_name: "",
   email: "",
-  password: ""
+  password: "",
+  manager_id: null
 });
 
 const rulesFindForm = reactive<FormRules<FindData>>({
@@ -113,8 +134,25 @@ const rulesUserForm = reactive<FormRules<User>>({
   first_name: [{ required: false, message: "Please enter anything" }],
   last_name: [{ required: false, message: "Please enter anything" }],
   user_name: [{ required: false, message: "Please enter anything" }],
-  password: [{ required: false, message: "Please enter anything" }]
+  password: [{ required: false, message: "Please enter anything" }],
+  manager_id: [{ required: true, message: "Please select a manager" }]
 })
+
+const fetchManagers = async () => {
+  try {
+    const response = await axios.get("http://localhost:4000/api/users/");
+    managers.value = response.data.data.filter((user: any) => 
+      user.role === "manager" || user.role === "admin"
+    );
+  } catch (err) {
+    console.error(err);
+    ElMessage.error("Error loading managers");
+  }
+};
+
+onMounted(() => {
+  fetchManagers();
+});
 
 const submitForm = async (formEl: FormInstance | undefined) => {
   if (!formEl) {
@@ -147,18 +185,19 @@ const submitForm = async (formEl: FormInstance | undefined) => {
   });
 };
 
-const select_user = (user_id : number) => {
+const select_user = (user_id: number) => {
   select_user_id.value = user_id
   axios.get(`http://localhost:4000/api/users/${user_id}`)
-      .then((res) => {
-        ruleUserData.first_name = res.data.data.first_name;
-        ruleUserData.last_name = res.data.data.last_name;
-        ruleUserData.user_name = res.data.data.user_name;
-        ruleUserData.password = res.data.data.password;
-        ruleUserData.email = res.data.data.email;
-  }).catch((error) => {
-    ElMessage.error(error.data)
-  })
+    .then((res) => {
+      ruleUserData.first_name = res.data.data.first_name;
+      ruleUserData.last_name = res.data.data.last_name;
+      ruleUserData.user_name = res.data.data.user_name;
+      ruleUserData.password = res.data.data.password;
+      ruleUserData.email = res.data.data.email;
+      ruleUserData.manager_id = res.data.data.manager_id;
+    }).catch((error) => {
+      ElMessage.error(error.data)
+    })
 }
 
 const update_user = async (formEl: FormInstance | undefined) => {
@@ -169,13 +208,14 @@ const update_user = async (formEl: FormInstance | undefined) => {
 
   await formEl.validate((valid) => {
     if (valid) {
-      axios.put("http://localhost:4000/api/users/" + select_user_id.value,{
-        user : {
-          email : ruleUserData.email,
-          last_name : ruleUserData.last_name,
-          user_name : ruleUserData.user_name,
+      axios.put("http://localhost:4000/api/users/" + select_user_id.value, {
+        user: {
+          email: ruleUserData.email,
+          last_name: ruleUserData.last_name,
+          user_name: ruleUserData.user_name,
           password: ruleUserData.password,
-          first_name: ruleUserData.first_name
+          first_name: ruleUserData.first_name,
+          manager_id: ruleUserData.manager_id
         }
       }).then(() => {
         ElMessage.success('Update success !');
@@ -191,9 +231,4 @@ const update_user = async (formEl: FormInstance | undefined) => {
     }
   });
 }
-
-
-
-
-
 </script>

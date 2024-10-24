@@ -14,6 +14,7 @@ interface User {
   last_name: string;
   user_name: string;
   email: string;
+  manager_id: number; // Ajout du manager_id
 }
 
 interface WorkingTime {
@@ -36,6 +37,7 @@ interface GroupedWorkingTime {
   user_id: number;
   periods: WorkingTimePeriod[];
   totalDuration: string;
+  isManaged: boolean; // Nouvelle propriété pour indiquer si l'utilisateur est géré
 }
 
 interface EditForm {
@@ -44,6 +46,7 @@ interface EditForm {
   end: string;
 }
 
+const currentUserId = ref<number>(1); // À remplacer par l'ID de l'utilisateur connecté
 const ruleFindFormRef = ref<FormInstance | null>(null);
 const select_user_id = ref<number | null>(null);
 const request_url = ref<string | null>(null);
@@ -64,10 +67,6 @@ const ruleFindData = reactive<FindData>({
 const rulesFindForm = reactive<FormRules<FindData>>({
   request_user_name: [{ required: false, message: "Please enter a username" }],
 });
-
-// const formatDate = (dateString: string) => {
-//   return dayjs(dateString).format('DD/MM/YYYY HH:mm');
-// };
 
 const formatHour = (dateString: string) => {
   return dayjs(dateString).format('HH:mm');
@@ -94,7 +93,7 @@ const calculateTotalDuration = (periods: WorkingTimePeriod[]) => {
 };
 
 const groupedWorkingtimes = computed(() => {
-  if (!workingtimes.value) return [];  // Add this defensive check
+  if (!workingtimes.value) return [];
   
   const workingTimesToUse = select_user_id.value 
     ? workingtimes.value.filter(wt => wt.user_id === select_user_id.value)
@@ -110,7 +109,8 @@ const groupedWorkingtimes = computed(() => {
         user: wt.user,
         user_id: wt.user_id,
         periods: [],
-        totalDuration: ''
+        totalDuration: '',
+        isManaged: wt.user?.manager_id === currentUserId.value
       };
     }
     grouped[date].periods.push({
@@ -125,9 +125,12 @@ const groupedWorkingtimes = computed(() => {
     group.totalDuration = calculateTotalDuration(group.periods);
   });
 
-  return Object.values(grouped).sort((a, b) => 
-    dayjs(a.date, 'DD/MM/YYYY').valueOf() - dayjs(b.date, 'DD/MM/YYYY').valueOf()
-  );
+  // Tri des entrées : d'abord les utilisateurs gérés, puis les autres
+  return Object.values(grouped).sort((a, b) => {
+    if (a.isManaged && !b.isManaged) return -1;
+    if (!a.isManaged && b.isManaged) return 1;
+    return dayjs(a.date, 'DD/MM/YYYY').valueOf() - dayjs(b.date, 'DD/MM/YYYY').valueOf();
+  });
 });
 
 const fetchUserInfo = async (userId: number) => {
@@ -187,7 +190,7 @@ const updateWorkingTime = async () => {
     );
     ElMessage.success("Working time updated successfully!");
     editDialogVisible.value = false;
-    get_working_times(); // Refresh the data
+    get_working_times();
   } catch (error) {
     ElMessage.error("Failed to update working time!");
   }
@@ -278,12 +281,14 @@ onMounted(async () => {
         </el-table-column>
         <el-table-column label="User" min-width="200">
           <template #default="{ row }">
-            <template v-if="row.user">
-              {{ row.user.first_name }} {{ row.user.last_name }}
-            </template>
-            <template v-else>
-              User ID: {{ row.user_id }}
-            </template>
+            <div :class="{ 'managed-user': row.isManaged }">
+              <template v-if="row.user">
+                {{ row.user.first_name }} {{ row.user.last_name }}
+              </template>
+              <template v-else>
+                User ID: {{ row.user_id }}
+              </template>
+            </div>
           </template>
         </el-table-column>
         <template v-for="index in 3" :key="index">
@@ -352,4 +357,11 @@ onMounted(async () => {
       </template>
     </el-dialog>
   </div>
-</template> 
+</template>
+
+<style scoped>
+.managed-user {
+  color: #409EFF;
+  font-weight: bold;
+}
+</style>

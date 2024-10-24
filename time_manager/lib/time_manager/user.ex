@@ -34,7 +34,7 @@ defmodule TimeManager.User do
 
   """
   def list_users do
-    Repo.all(User)  # Utilisation correcte de User
+    Repo.all(TimeManager.User)  # Utilisation correcte de User
   end
 
   @doc """
@@ -51,7 +51,7 @@ defmodule TimeManager.User do
       ** (Ecto.NoResultsError)
 
   """
-  def get_user!(id), do: Repo.get!(User, id)
+  def get_user!(id), do: Repo.get!(TimeManager.User, id)
 
   @doc """
   Creates a user.
@@ -66,7 +66,7 @@ defmodule TimeManager.User do
 
   """
   def create_user(attrs \\ %{}) do
-    %User{}
+    %TimeManager.User{}
     |> changeset(attrs)
     |> Repo.insert()
   end
@@ -83,7 +83,7 @@ defmodule TimeManager.User do
       {:error, %Ecto.Changeset{}}
 
   """
-  def update_user(%User{} = user, attrs) do
+  def update_user(%TimeManager.User{} = user, attrs) do
     user
     |> changeset(attrs)
     |> Repo.update()
@@ -101,7 +101,7 @@ defmodule TimeManager.User do
       {:error, %Ecto.Changeset{}}
 
   """
-  def delete_user(%User{} = user) do
+  def delete_user(%TimeManager.User{} = user) do
     Repo.delete(user)
   end
 
@@ -114,7 +114,7 @@ defmodule TimeManager.User do
       %Ecto.Changeset{data: %User{}}
 
   """
-  def change_user(%User{} = user, attrs \\ %{}) do
+  def change_user(%TimeManager.User{} = user, attrs \\ %{}) do
     changeset(user, attrs)
   end
 end

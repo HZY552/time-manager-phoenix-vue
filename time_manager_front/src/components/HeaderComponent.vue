@@ -55,7 +55,7 @@
         <router-link to="/user/create" v-if="!user_load">
           <el-menu-item index="5-1">Register</el-menu-item>
         </router-link>
-        <el-button type="danger" size="large" @click="logout">
+        <el-button class=".text-nowrap" type="danger" size="medium" @click="logout">
           Logout
         </el-button>
       </el-menu>

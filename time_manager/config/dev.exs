@@ -13,7 +13,7 @@ config :time_manager, TimeManager.Repo,
 
 #  Dev Local
        username: "postgres",
-       password: "REDACTED",
+       password: "nimda",
        hostname: "localhost",
        database: "time_manager",
        stacktrace: true,

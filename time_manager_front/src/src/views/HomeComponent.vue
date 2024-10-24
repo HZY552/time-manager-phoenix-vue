@@ -1,6 +1,5 @@
 <template>
   <div class="d-flex flex-column justify-content-center align-items-center gap-3 mt-2 w-100">
-    <el-text class="fs-3 fw-bold">TIME MANAGER</el-text>
     <div class="d-flex flex-row justify-content-between align-items-center gap-2 w-50" v-if="role === 'user'" style="margin: 0 auto;">
       <el-button @click="get_current_time" type="success" size="large" style="margin: 0 auto;" v-if="current_date === null">Get Current Time</el-button>
       <el-button @click="set_start_time" type="success" size="large" style="margin: 0 auto;" v-if="start_show && current_date !== null">Start Work</el-button>
@@ -16,11 +15,8 @@ import UserChartComponent from "@/components/UserChartComponent.vue";
 import axios from "axios";
 import {onMounted,ref} from "vue";
 import {ElMessage} from "element-plus";
-import { useCookies } from "vue3-cookies";
 
-const token = ref<string | null>(null);
 const role = ref<string | null>(null);
-const cookies = useCookies();
 const start_show = ref<boolean>(true);
 const user_id = ref<string | null>(null);
 const current_date = ref<TimeApi | null>(null);
@@ -43,31 +39,8 @@ interface TimeApi {
   client_ip : string;
 }
 
-const check_user_login = async () => {
-  axios.get('http://localhost:8080/login').then((res) => {
-    token.value = res.data.data.token;
-    ElMessage.success('Login successfully!');
-  }).catch((error) => {
-    ElMessage.error(error);
-    document.location.href = "/login";
-  })
-}
-
-const check_token_from_cookies = async () => {
-  token.value = cookies.cookies.get('token');
-  role.value = cookies.cookies.get('role');
-  user_id.value = cookies.cookies.get('id');
-}
-
 onMounted(async () => {
-  await check_token_from_cookies();
 
-  if (token.value){
-    ElMessage.success('User Checked');
-  }else{
-    ElMessage.error('User Checked');
-    await check_user_login();
-  }
 
 })
 
@@ -81,10 +54,7 @@ const set_start_time = async () => {
         status : true
       }
     },{
-      headers: {
-        'Authorization': 'Bearer YOUR_TOKEN_HERE',
-        'Accept': 'application/json'
-      }
+      withCredentials: true
     }).then(() => {
       ElMessage.success('Start Time');
       start_show.value = false;

@@ -28,7 +28,9 @@ const chartData = ref({
 
 const get_user_info = async () => {
   try {
-    const res = await axios.get('http://localhost:4000/api/users')
+    const res = await axios.get('http://localhost:4000/api/users',{
+      withCredentials: true
+    })
     const userCount = res.data.data.length;
 
     chartData.value = {

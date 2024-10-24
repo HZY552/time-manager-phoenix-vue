@@ -1,5 +1,5 @@
 <template>
-  <header class="p-4">
+  <header class="p-4" :class="{ 'dark-mode': isDarkMode }">
     <nav class="d-flex flex-row justify-content-around align-items-center gap-2 w-100">
       <el-menu
           :default-active="activeIndex"
@@ -7,6 +7,9 @@
           mode="horizontal"
           :ellipsis="false"
           @select="handleSelect"
+          :background-color="isDarkMode ? '#333' : '#fff'"
+          :text-color="isDarkMode ? '#fff' : '#303133'"
+          :active-text-color="isDarkMode ? '#409EFF' : '#409EFF'"
       >
         <el-menu-item index="0">
           <router-link to="/">
@@ -55,23 +58,25 @@
         <router-link to="/user/create" v-if="!user_load">
           <el-menu-item index="5-1">Register</el-menu-item>
         </router-link>
-        <el-button class=".text-nowrap" type="danger" size="medium" @click="logout">
+        <el-button   class="logout-button" type="danger" size="large" @click="logout">
           Logout
         </el-button>
       </el-menu>
-
     </nav>
   </header>
 </template>
+
+
 <script lang="ts" setup>
 import {onMounted, ref} from 'vue';
 import {useCookies} from "vue3-cookies";
 import axios from "axios";
 import {ElMessage} from "element-plus";
 
-
 const activeIndex = ref('1');
 const cookies = useCookies();
+const isDarkMode = ref(false);
+
 
 interface User {
   id: number;
@@ -82,47 +87,95 @@ interface User {
   user_name: string;
 }
 
-
 const handleSelect = (key: string, keyPath: string[]) => {
   console.log(key, keyPath)
 };
 
 const user_role = ref<string | null>(null);
-const token = ref<string | null>(null);
 const user_load = ref<User | null>(null);
 const user_id = ref<number | null>(null);
 
 onMounted(async () => {
   user_role.value = cookies.cookies.get('role');
-  token.value = cookies.cookies.get('token');
   user_id.value = cookies.cookies.get('id');
 
-  if (user_role.value === undefined || token.value === undefined) {
+  if (user_role.value === undefined ||  user_id.value === undefined) {
     window.location.href = "/login";
   }
 
+  isDarkMode.value = localStorage.getItem('darkMode') === 'true';
+  updateTheme();
   await get_user_info();
 })
 
 const get_user_info = async () => {
-  await axios.get('http://localhost:4000/api/users/' + user_id.value).then((res) => {
-    user_load.value = res.data.data;
-  }).catch(() => {
-    ElMessage.error('Not Found User ! ')
-  })
+  if (user_role.value && user_id.value) {
+    await axios.get('http://localhost:4000/api/users/' + user_id.value,
+        {
+          withCredentials: true
+        }).then((res) => {
+      user_load.value = res.data.data;
+    }).catch(() => {
+      ElMessage.error('Not Found User ! ')
+    })
+  }
 }
 
+
+const updateTheme = () => {
+  if (isDarkMode.value) {
+    document.documentElement.classList.add('dark-mode');
+  } else {
+    document.documentElement.classList.remove('dark-mode');
+  }
+};
+
 const logout = () => {
-  cookies.cookies.remove('token');
   cookies.cookies.remove('id');
   cookies.cookies.remove('role');
+  user_load.value = null;
 
   window.location.href = "/login";
 }
 
 </script>
-<style>
+
+<style scoped>
 .el-menu--horizontal > .el-menu-item:nth-child(1) {
   margin-right: auto;
 }
+
+/* Styles pour le mode sombre */
+.dark-mode .el-menu {
+  background-color: #333 !important;
+  color: #fff !important;
+}
+
+.dark-mode .el-menu-item,
+.dark-mode .el-sub-menu__title {
+  color: #fff !important;
+}
+
+.dark-mode .el-menu-item:hover,
+.dark-mode .el-menu-item:focus,
+.dark-mode .el-sub-menu__title:hover {
+  background-color: #555 !important;
+}
+
+.dark-mode .el-menu-item.is-active {
+  color: #409EFF !important;
+}
+
+.logout-button {
+  height: calc(60px - 2px); /* Correspond à la taille réduite de la nav */
+  line-height: calc(60px - 2px); /* Pour centrer verticalement le texte */
+  background-color: #ff4d4f; /* Couleur du bouton de déconnexion */
+  color: white; /* Texte en blanc */
+  border-radius: 5px; /* Optionnel : arrondi des coins */
+}
+
+.logout-button:hover {
+  background-color: #e64545; /* Changement de couleur au survol */
+}
+
 </style>

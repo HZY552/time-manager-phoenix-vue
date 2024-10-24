@@ -32,7 +32,6 @@ interface Request {
 
 const ruleFormRef = ref<FormInstance | null>(null);
 const is_loading = ref<boolean>(false);
-const token = ref<string | null>(null);
 const user_role = ref<string | null>(null);
 
 const ruleForm = reactive<Request>({
@@ -54,37 +53,41 @@ const submitForm = async (formEl: FormInstance | undefined) => {
   await formEl.validate((valid) => {
     if (valid) {
       is_loading.value = true;
+
       axios.post('http://localhost:4000/api/login',{
         email : ruleForm.email,
         password : ruleForm.password
+      },{
+        withCredentials: true
       }).then((res) => {
         ElMessage.success("Login successful!");
         is_loading.value = false;
-        token.value = res.data.token;
-        cookies.set("token", token.value);
         // get user role function
+        console.log(res.data.user_id)
         set_user_role(res.data.user_id);
         window.location.href = "/";
       }).catch((err) => {
-        ElMessage.error(err.data);
+        ElMessage.error(err);
         is_loading.value = false;
       })
     }
   });
 }
 
-const set_user_role = async (user_id : number) => {
-  axios.get('http://localhost:4000/api/users/' + user_id)
-      .then((res) => {
-        user_role.value = res.data.data.role;
-        cookies.set("role", user_role.value);
-        cookies.set('id', res.data.data.id);
-        ElMessage.success("User roles found!");
-      })
-      .catch((error) => {
-        ElMessage.error(error.response.data.message)
-      })
-}
+  const set_user_role = async (user_id : number) => {
+    axios.get('http://localhost:4000/api/users/' + user_id,{
+      withCredentials: true
+    })
+        .then((res) => {
+          user_role.value = res.data.data.role;
+          cookies.set("role", user_role.value);
+          cookies.set('id', res.data.data.id);
+          ElMessage.success("User roles found!");
+        })
+        .catch((error) => {
+          ElMessage.error(error.response.data.message)
+        })
+  }
 
 
 </script>

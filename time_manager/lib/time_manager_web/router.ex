@@ -12,6 +12,7 @@ defmodule TimeManagerWeb.Router do
 
   pipeline :api do
     plug :accepts, ["json"]
+    plug :fetch_session
   end
 
   pipeline :auth do
@@ -30,6 +31,9 @@ defmodule TimeManagerWeb.Router do
 
     post "/users", UserController, :create
     post "/login", SessionController, :login
+    get "/check_user", SessionController, :check_login
+
+    pipe_through [:auth]
 
     resources "/users", UserController, except: [:new, :edit]
 
@@ -44,8 +48,6 @@ defmodule TimeManagerWeb.Router do
     post "/workingtimes/:userID", WorkingtimeController, :create
     put "/workingtimes/:id", WorkingtimeController, :update
     delete "/workingtimes/:id", WorkingtimeController, :delete
-
-    pipe_through [:auth]
   end
 
   if Application.compile_env(:time_manager, :dev_routes) do

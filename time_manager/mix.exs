@@ -32,9 +32,9 @@ defmodule TimeManager.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
+      {:bcrypt_elixir, "~> 3.2"},
+      {:cors_plug, "~> 3.0"},
       {:joken, "~> 2.5"},
-      {:argon2_elixir, "~> 3.0"},
-      {:cors_plug, "~> 2.0"},
       {:phoenix, "~> 1.7.14"},
       {:phoenix_ecto, "~> 4.5"},
       {:ecto_sql, "~> 3.10"},
@@ -61,7 +61,8 @@ defmodule TimeManager.MixProject do
       {:gettext, "~> 0.20"},
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.1.1"},
-      {:bandit, "~> 1.5"}
+      {:bandit, "~> 1.5"},
+      {:mock, "~> 0.3.0", only: :test}
     ]
   end
 

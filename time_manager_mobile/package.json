@@ -18,6 +18,9 @@
     ]
   },
   "devDependencies": {
-    "cordova-android": "^13.0.0"
+    "axios": "^1.7.7",
+    "cordova-android": "^13.0.0",
+    "vue": "^3.5.12",
+    "vue-template-compiler": "^2.7.16"
   }
 }

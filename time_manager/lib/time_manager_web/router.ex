@@ -30,7 +30,7 @@ defmodule TimeManagerWeb.Router do
     pipe_through :api
 
     post "/users", UserController, :create
-    post "/login", SessionController, :login
+    post "/login", SessionController, :login 
     get "/check_user", SessionController, :check_login
 
     pipe_through [:auth]

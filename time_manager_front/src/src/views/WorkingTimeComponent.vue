@@ -197,11 +197,7 @@ const updateWorkingTime = async () => {
     );
     ElMessage.success("Working time updated successfully!");
     editDialogVisible.value = false;
-<<<<<<< HEAD
-    get_working_times();
-=======
     await get_working_times(); // Refresh the data
->>>>>>> main
   } catch (error) {
     ElMessage.error("Failed to update working time!");
   }

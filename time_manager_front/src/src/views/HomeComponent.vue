@@ -19,14 +19,16 @@ import UserChartComponent from "@/components/UserChartComponent.vue";
 import axios from "axios";
 import { onMounted, ref } from "vue";
 import { ElMessage } from "element-plus";
+import { useCookies } from "vue3-cookies";
 
 const role = ref<string | null>(null);
 const start_show = ref<boolean>(true);
 const user_id = ref<string | null>(null);
 const current_date = ref<TimeApi | null>(null);
-const elapsedTime = ref<number>(0); // 用来存储经过的时间
-let startTime: number | null = null; // 用来存储工作开始的时间
-let timer: number | undefined; // 定时器的ID
+const elapsedTime = ref<number>(0);
+let startTime: number | null = null;
+let timer: number | undefined;
+const { cookies } = useCookies();
 
 interface TimeApi {
   utc_offset: string;
@@ -46,54 +48,51 @@ interface TimeApi {
   client_ip: string;
 }
 
-// 启动计时器的函数
 const startTimer = (): void => {
   if (startTime !== null) {
     timer = window.setInterval(() => {
-      elapsedTime.value = Date.now() - startTime; // 每秒计算一次经过的时间
-      console.log("Elapsed Time: ", elapsedTime.value); // 调试日志
-    }, 1000); // 每秒更新一次
+      elapsedTime.value = Date.now() - startTime;
+      console.log("Elapsed Time: ", elapsedTime.value);
+    }, 1000);
   }
 };
 
-// 清理定时器并重置时间
 const stopTimer = async (): Promise<void> => {
   if (timer !== undefined) {
-    clearInterval(timer); // 清除定时器
-    timer = undefined; // 重置定时器ID
+    clearInterval(timer);
+    timer = undefined;
     console.log("Timer Stopped");
 
-    const endTime = new Date().toISOString(); // 使用系统时间作为结束时间
+    const endTime = new Date().toISOString();
     await set_time(false);
-    // 调用 API 停止工作，并将工作时间记录下来
+    
     if (startTime) {
-      const startTimeFormatted = new Date(startTime).toISOString(); // 格式化开始时间
+      const startTimeFormatted = new Date(startTime).toISOString();
       await set_working_time(startTimeFormatted, endTime);
     }
   }
 };
 
-// 记录工作时间的函数
 const set_working_time = async (start_time: string, end_time: string): Promise<void> => {
   try {
     if (user_id.value) {
       await axios.post(
-          `http://localhost:4000/api/workingtimes/${user_id.value}`,
-          {
-            working_time: {
-              start: start_time,
-              end: end_time,
-            },
+        `http://localhost:4000/api/workingtimes/${user_id.value}`,
+        {
+          working_time: {
+            start: start_time,
+            end: end_time,
           },
-          {
-            withCredentials: true,
-          }
+        },
+        {
+          withCredentials: true,
+        }
       );
 
-      // 重置时间
       elapsedTime.value = 0;
       start_show.value = true;
-      startTime = null; // 重置开始时间
+      startTime = null;
+      cookies.remove("is_start"); // Supprimer le cookie quand le travail est terminé
       ElMessage.success("Working time saved successfully!");
     }
   } catch (e) {
@@ -102,7 +101,6 @@ const set_working_time = async (start_time: string, end_time: string): Promise<v
   }
 };
 
-// 获取用户信息
 const get_user_info = async () => {
   try {
     const response = await axios.get('http://localhost:4000/api/check_user', {
@@ -111,42 +109,54 @@ const get_user_info = async () => {
 
     role.value = response.data.role;
     user_id.value = response.data.user_id;
+    
+    // Vérifier l'état du cookie après avoir obtenu les informations utilisateur
+    checkWorkStatus();
   } catch (err) {
     console.log(err);
   }
 };
 
-// 设置开始或结束时间
-const set_time = async (is_start: boolean): Promise<void> => {
-  const currentSystemTime = new Date().toISOString(); // 使用系统时间作为当前时间
-
-  await axios
-      .post(
-          'http://localhost:4000/api/clocks/' + user_id.value,
-          {
-            clock: {
-              time: currentSystemTime,  // 存储系统时间
-              status: is_start,
-            },
-          },
-          {
-            withCredentials: true,
-          }
-      )
-      .then(() => {
-        ElMessage.success(is_start ? 'Start Time set successfully!' : 'End Time set successfully!');
-        if (is_start) {
-          start_show.value = false;
-          startTime = new Date().getTime(); // 设置开始时间
-          startTimer();
-        }
-      })
-      .catch((error) => {
-        ElMessage.error(error.message);
-      });
+// Nouvelle fonction pour vérifier l'état du travail
+const checkWorkStatus = () => {
+  const isStarted = cookies.get("is_start");
+  if (isStarted === "true") {
+    start_show.value = false;
+    startTime = new Date().getTime(); // Réinitialiser le temps de début
+    startTimer();
+  }
 };
 
-// 格式化日期
+const set_time = async (is_start: boolean): Promise<void> => {
+  const currentSystemTime = new Date().toISOString();
+
+  cookies.set("is_start", is_start.toString());
+  await axios
+    .post(
+      'http://localhost:4000/api/clocks/' + user_id.value,
+      {
+        clock: {
+          time: currentSystemTime,
+          status: is_start,
+        },
+      },
+      {
+        withCredentials: true,
+      }
+    )
+    .then(() => {
+      ElMessage.success(is_start ? 'Start Time set successfully!' : 'End Time set successfully!');
+      if (is_start) {
+        start_show.value = false;
+        startTime = new Date().getTime();
+        startTimer();
+      }
+    })
+    .catch((error) => {
+      ElMessage.error(error.message);
+    });
+};
+
 const formatDate = (dateString: string) => {
   if (!dateString) {
     return 'Invalid date';
@@ -167,7 +177,6 @@ const formatDate = (dateString: string) => {
   return `${day}/${month}/${year} ${hours}:${minutes}`;
 };
 
-// 格式化经过时间 (elapsedTime)
 const formatElapsedTime = (milliseconds: number) => {
   const seconds = Math.floor(milliseconds / 1000) % 60;
   const minutes = Math.floor(milliseconds / 1000 / 60) % 60;

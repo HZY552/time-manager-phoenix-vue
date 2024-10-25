@@ -55,20 +55,42 @@
             <el-input v-model="ruleUserData.first_name"></el-input>
           </el-form-item>
         </div>
+        <el-form-item prop="manager_id" class="w-100">
+          <el-text>Manager</el-text>
+          <el-select
+            v-model="ruleUserData.manager_id"
+            class="w-100"
+            placeholder="Select a manager"
+            clearable
+          >
+            <el-option
+              v-for="manager in managers"
+              :key="manager.id"
+              :label="`${manager.first_name} ${manager.last_name}`"
+              :value="manager.id"
+            >
+            </el-option>
+          </el-select>
+        </el-form-item>
         <el-form-item prop="password" class="w-100">
           <el-text>Password</el-text>
           <el-input v-model="ruleUserData.password" type="password" disabled></el-input>
         </el-form-item>
-        <el-button type="primary" size="large" @click="update_user(ruleUserFormRef)">Update</el-button>
+        <div class="d-flex flex-row justify-content-center gap-3">
+          <el-button type="primary" size="large" @click="update_user(ruleUserFormRef)">Update</el-button>
+          <el-button type="default" size="large" @click="cancelEdit">Cancel</el-button>
+        </div>
       </el-form>
     </div>
   </div>
 </template>
-<script lang="ts" setup>
 
-import {reactive, ref} from "vue";
-import {ElMessage, FormInstance, FormRules} from 'element-plus'
+<script lang="ts" setup>
+import { reactive, ref, onMounted } from "vue";
+import { ElMessage, FormInstance, FormRules } from 'element-plus'
 import axios from "axios";
+import { useCookies } from "vue3-cookies";
+import { useRouter } from 'vue-router';
 
 interface FindData {
   request_email: string,
@@ -81,125 +103,161 @@ interface User {
   last_name: string,
   user_name: string,
   password: string,
-  email: string
+  email: string,
+  manager_id: number | null
 }
 
 const ruleFindFormRef = ref<FormInstance | null>(null);
 const ruleUserFormRef = ref<FormInstance | null>(null);
 const users = ref<User[]>([]);
-const request_url = ref<string>(null);
-const select_user_id = ref<number>(null);
+const managers = ref<Array<any>>([]);
+const select_user_id = ref<number | null>(null);
+const loading_managers = ref<boolean>(false);
+const { cookies } = useCookies();
+const router = useRouter();
+
+const api = axios.create({
+  baseURL: 'http://localhost:4000/api',
+  withCredentials: true,
+  headers: {
+    'Content-Type': 'application/json'
+  }
+});
 
 const ruleFindData = reactive<FindData>({
   request_email: "",
   request_user_name: ""
-})
+});
 
 const ruleUserData = reactive<User>({
+  id: 0,
   first_name: "",
   last_name: "",
   user_name: "",
   email: "",
-  password: ""
+  password: "",
+  manager_id: null
 });
 
 const rulesFindForm = reactive<FormRules<FindData>>({
-  request_email: [{ required: false, message: "Please enter anything" }],
-  request_user_name: [{ required: false, message: "Please enter anything" }],
-})
+  request_email: [{ required: false }],
+  request_user_name: [{ required: false }],
+});
 
 const rulesUserForm = reactive<FormRules<User>>({
-  email: [{ required: true, message: "Please enter anything" }],
-  first_name: [{ required: false, message: "Please enter anything" }],
-  last_name: [{ required: false, message: "Please enter anything" }],
-  user_name: [{ required: false, message: "Please enter anything" }],
-  password: [{ required: false, message: "Please enter anything" }]
-})
+  email: [{ required: true, message: "Email is required" }],
+  user_name: [{ required: true, message: "Username is required" }],
+  first_name: [{ required: true, message: "First name is required" }],
+  last_name: [{ required: true, message: "Last name is required" }],
+  manager_id: [{ required: true, message: "Please select a manager" }]
+});
+
+const fetchManagers = async () => {
+  loading_managers.value = true;
+  try {
+    const response = await api.get("/users");
+    if (response.data?.data) {
+      managers.value = response.data.data.filter((user: any) => 
+        user.role === "manager" || user.role === "admin"
+      );
+
+      const role = cookies.get('role');
+      const userId = cookies.get('userId');
+      
+      if ((role === "manager" || role === "admin") && userId) {
+        const parsedId = parseInt(userId);
+        if (!isNaN(parsedId)) {
+          ruleUserData.manager_id = parsedId;
+        }
+      }
+    }
+  } catch (err: any) {
+    if (err.response?.status === 401) {
+      ElMessage.error("Session expired. Please login again.");
+      router.push('/login');
+    } else {
+      ElMessage.error("Error loading managers: " + (err.response?.data?.message || err.message));
+    }
+  } finally {
+    loading_managers.value = false;
+  }
+};
 
 const submitForm = async (formEl: FormInstance | undefined) => {
-  if (!formEl) {
-    ElMessage.warning("Please complete the form !")
-    return;
-  }
+  if (!formEl) return;
 
-  await formEl.validate((valid) => {
-    if (valid) {
-      if (ruleFindData.request_email) {
-        request_url.value = "http://localhost:4000/api/users/?email=" + ruleFindData.request_email;
-      }
-
-      if (ruleFindData.request_user_name) {
-        request_url.value = "http://localhost:4000/api/users/?username=" + ruleFindData.request_user_name;
-      }
-
-      if (ruleFindData.request_email && ruleFindData.request_user_name) {
-        request_url.value = "http://localhost:4000/api/users/?email=" + ruleFindData.request_email + "&username=" + ruleFindData.request_user_name;
-      }
-
-      axios.get(request_url.value,{
-        withCredentials: true
-      }).then((res) => {
-        users.value = res.data.data;
-      }).catch((error) => {
-        ElMessage.error(error.data)
-      })
-    } else {
-      ElMessage.error("Please complete the form !")
+  try {
+    await formEl.validate();
+    const params = new URLSearchParams();
+    
+    if (ruleFindData.request_email) {
+      params.append('email', ruleFindData.request_email);
     }
+    if (ruleFindData.request_user_name) {
+      params.append('username', ruleFindData.request_user_name);
+    }
+
+    const response = await api.get(`/users?${params.toString()}`);
+    users.value = response.data.data;
+  } catch (error: any) {
+    ElMessage.error(error.response?.data?.message || 'An error occurred while fetching users');
+  }
+};
+
+const select_user = async (user_id: number) => {
+  try {
+    select_user_id.value = user_id;
+    const response = await api.get(`/users/${user_id}`);
+    const userData = response.data.data;
+    Object.assign(ruleUserData, userData);
+  } catch (error: any) {
+    ElMessage.error(error.response?.data?.message || 'Error fetching user details');
+  }
+};
+
+const update_user = async (formEl: FormInstance | undefined) => {
+  if (!formEl) return;
+
+  try {
+    await formEl.validate();
+    await api.put(`/users/${select_user_id.value}`, {
+      user: {
+        email: ruleUserData.email,
+        last_name: ruleUserData.last_name,
+        user_name: ruleUserData.user_name,
+        first_name: ruleUserData.first_name,
+        manager_id: ruleUserData.manager_id
+      }
+    });
+    
+    ElMessage.success('User updated successfully');
+    resetForm();
+  } catch (error: any) {
+    ElMessage.error(error.response?.data?.message || 'Error updating user');
+  }
+};
+
+const cancelEdit = () => {
+  resetForm();
+};
+
+const resetForm = () => {
+  select_user_id.value = null;
+  users.value = [];
+  ruleFindData.request_email = "";
+  ruleFindData.request_user_name = "";
+  Object.assign(ruleUserData, {
+    id: 0,
+    first_name: "",
+    last_name: "",
+    user_name: "",
+    email: "",
+    password: "",
+    manager_id: null
   });
 };
 
-const select_user = (user_id : number) => {
-  select_user_id.value = user_id
-  axios.get(`http://localhost:4000/api/users/${user_id}`,{
-    withCredentials: true
-  })
-      .then((res) => {
-        ruleUserData.first_name = res.data.data.first_name;
-        ruleUserData.last_name = res.data.data.last_name;
-        ruleUserData.user_name = res.data.data.user_name;
-        ruleUserData.password = res.data.data.password;
-        ruleUserData.email = res.data.data.email;
-  }).catch((error) => {
-    ElMessage.error(error.data)
-  })
-}
-
-const update_user = async (formEl: FormInstance | undefined) => {
-  if (!formEl) {
-    ElMessage.warning("Please complete the form !")
-    return;
-  }
-
-  await formEl.validate((valid) => {
-    if (valid) {
-      axios.put("http://localhost:4000/api/users/" + select_user_id.value,{
-        user : {
-          email : ruleUserData.email,
-          last_name : ruleUserData.last_name,
-          user_name : ruleUserData.user_name,
-          password: ruleUserData.password,
-          first_name: ruleUserData.first_name
-        }
-      },{
-        withCredentials: true
-      }).then(() => {
-        ElMessage.success('Update success !');
-        select_user_id.value = null;
-        users.value = [];
-        ruleFindData.request_email = "";
-        ruleFindData.request_user_name = "";
-      }).catch((error) => {
-        ElMessage.error(error.data)
-      })
-    } else {
-      ElMessage.error("Please complete the form !")
-    }
-  });
-}
-
-
-
-
-
+onMounted(() => {
+  fetchManagers();
+});
 </script>

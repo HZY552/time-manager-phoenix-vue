@@ -101,6 +101,11 @@ const formatDate = (date: Date | string) => {
   return date.toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' });
 };
 
+const formatHour = (dateString: string) => {
+  return dayjs(dateString).format('HH:mm');
+};
+
+
 const formatShortDate = (date: Date) => {
   return date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
 };
@@ -368,13 +373,13 @@ onMounted(async () => {
         <template v-for="index in 3" :key="index">
           <el-table-column :label="`Start ${index}`" min-width="160">
             <template #default="{ row }">
-              {{ row.periods[index - 1] ? formatDate(row.periods[index - 1].start) : '-' }}
+              {{ row.periods[index - 1] ? formatHour(row.periods[index - 1].start) : '-' }}
             </template>
           </el-table-column>
           
           <el-table-column :label="`End ${index}`" min-width="160">
             <template #default="{ row }">
-              {{ row.periods[index - 1] ? formatDate(row.periods[index - 1].end) : '-' }}
+              {{ row.periods[index - 1] ? formatHour(row.periods[index - 1].end) : '-' }}
             </template>
           </el-table-column>
         </template>

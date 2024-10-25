@@ -14,6 +14,7 @@ interface User {
   last_name: string;
   user_name: string;
   email: string;
+  manager_id: number;
 }
 
 interface WorkingTime {
@@ -30,12 +31,16 @@ interface WorkingTimePeriod {
   end: string;
 }
 
-interface GroupedWorkingTime {
+interface DayGroup {
   date: string;
-  user?: User;
-  user_id: number;
-  periods: WorkingTimePeriod[];
-  totalDuration: string;
+  users: {
+    [key: number]: {
+      user?: User;
+      periods: WorkingTimePeriod[];
+      totalDuration: string;
+      isManaged: boolean;
+    }
+  }
 }
 
 interface EditForm {
@@ -44,6 +49,7 @@ interface EditForm {
   end: string;
 }
 
+const currentUserId = ref<number>(1);
 const ruleFindFormRef = ref<FormInstance | null>(null);
 const select_user_id = ref<number | null>(null);
 const request_url = ref<string | null>(null);
@@ -65,8 +71,8 @@ const rulesFindForm = reactive<FormRules<FindData>>({
   request_user_name: [{ required: false, message: "Please enter a username" }],
 });
 
-const formatDate = (dateString: string) => {
-  return dayjs(dateString).format('DD/MM/YYYY HH:mm');
+const formatHour = (dateString: string) => {
+  return dayjs(dateString).format('HH:mm');
 };
 
 const formatDateOnly = (dateString: string) => {
@@ -90,71 +96,83 @@ const calculateTotalDuration = (periods: WorkingTimePeriod[]) => {
 };
 
 const groupedWorkingtimes = computed(() => {
-  if (!workingtimes.value) return [];  // Add this defensive check
+  if (!workingtimes.value) return [];
   
   const workingTimesToUse = select_user_id.value 
     ? workingtimes.value.filter(wt => wt.user_id === select_user_id.value)
     : workingtimes.value;
 
-  const grouped: { [key: string]: GroupedWorkingTime } = {};
+  // Group first by date, then by user
+  const grouped: { [key: string]: DayGroup } = {};
 
   workingTimesToUse.forEach(wt => {
     const date = formatDateOnly(wt.start);
     if (!grouped[date]) {
       grouped[date] = {
         date,
-        user: wt.user,
-        user_id: wt.user_id,
-        periods: [],
-        totalDuration: ''
+        users: {}
       };
     }
-    grouped[date].periods.push({
+    
+    if (!grouped[date].users[wt.user_id]) {
+      grouped[date].users[wt.user_id] = {
+        user: wt.user,
+        periods: [],
+        totalDuration: '',
+        isManaged: wt.user?.manager_id === currentUserId.value
+      };
+    }
+    
+    grouped[date].users[wt.user_id].periods.push({
       id: wt.id,
       start: wt.start,
       end: wt.end
     });
   });
 
-  Object.values(grouped).forEach(group => {
-    group.periods.sort((a, b) => dayjs(a.start).valueOf() - dayjs(b.start).valueOf());
-    group.totalDuration = calculateTotalDuration(group.periods);
+  // Calculate total duration for each user's periods
+  Object.values(grouped).forEach(dayGroup => {
+    Object.values(dayGroup.users).forEach(userGroup => {
+      userGroup.periods.sort((a, b) => dayjs(a.start).valueOf() - dayjs(b.start).valueOf());
+      userGroup.totalDuration = calculateTotalDuration(userGroup.periods);
+    });
   });
 
-  return Object.values(grouped).sort((a, b) => 
-    dayjs(a.date, 'DD/MM/YYYY').valueOf() - dayjs(b.date, 'DD/MM/YYYY').valueOf()
-  );
+  // Convert to array and sort by date (most recent first)
+  return Object.values(grouped)
+    .sort((a, b) => dayjs(b.date, 'DD/MM/YYYY').valueOf() - dayjs(a.date, 'DD/MM/YYYY').valueOf());
 });
 
-const fetchUserInfo = async (userId: number) => {
+const fetchAllUsers = async () => {
   try {
-    const response = await axios.get(`http://localhost:4000/api/users/${userId}`,{
+    const response = await axios.get('http://localhost:4000/api/users', {
       withCredentials: true
     });
     return response.data.data;
   } catch (error) {
-    console.error(`Error fetching user ${userId}:`, error);
-    return null;
+    console.error('Error fetching users:', error);
+    return [];
   }
 };
 
 const get_working_times = async () => {
   tableLoading.value = true;
   try {
-    const res = await axios.get("http://localhost:4000/api/workingtimes",{
+    // First, fetch all users
+    const allUsers = await fetchAllUsers();
+    const usersMap = new Map(allUsers.map((user: User) => [user.id, user]));
+
+    // Then fetch working times
+    const res = await axios.get("http://localhost:4000/api/workingtimes", {
       withCredentials: true
     });
     const workingTimesData = res.data.data;
     
-    const workingTimesWithUsers = await Promise.all(
-      workingTimesData.map(async (wt: WorkingTime) => {
-        const userInfo = await fetchUserInfo(wt.user_id);
-        return {
-          ...wt,
-          user: userInfo
-        };
-      })
-    );
+    // Associate each working time with its user
+    const workingTimesWithUsers = workingTimesData.map((wt: WorkingTime) => ({
+      ...wt,
+      user: usersMap.get(wt.user_id)
+    }));
     
     workingtimes.value = workingTimesWithUsers;
     ElMessage.success("Working times loaded successfully!");
@@ -184,13 +202,13 @@ const updateWorkingTime = async () => {
           end: editForm.value.end
         }
       },
-        {
-          withCredentials: true
-        }
+      {
+        withCredentials: true
+      }
     );
     ElMessage.success("Working time updated successfully!");
     editDialogVisible.value = false;
-    await get_working_times(); // Refresh the data
+    await get_working_times();
   } catch (error) {
     ElMessage.error("Failed to update working time!");
   }
@@ -211,7 +229,7 @@ const submitForm = async (formEl: FormInstance | undefined) => {
     if (valid && ruleFindData.request_user_name) {
       request_url.value = "http://localhost:4000/api/users/?username=" + ruleFindData.request_user_name;
       
-      axios.get(request_url.value,{
+      axios.get(request_url.value, {
         withCredentials: true
       })
         .then((res) => {
@@ -269,58 +287,56 @@ onMounted(async () => {
         </div>
       </template>
 
-      <el-table 
-        :data="groupedWorkingtimes"
-        style="width: 100%"
-        :loading="tableLoading"
-        stripe
-        border
-      >
-        <el-table-column label="Date" min-width="120">
-          <template #default="{ row }">
-            {{ row.date }}
-          </template>
-        </el-table-column>
-        <el-table-column label="User" min-width="200">
-          <template #default="{ row }">
-            <template v-if="row.user">
-              {{ row.user.first_name }} {{ row.user.last_name }}
-            </template>
-            <template v-else>
-              User ID: {{ row.user_id }}
-            </template>
-          </template>
-        </el-table-column>
-        <template v-for="index in 3" :key="index">
-          <el-table-column :label="`Start ${index}`" min-width="160">
+      <!-- Day Groups -->
+      <div v-for="dayGroup in groupedWorkingtimes" :key="dayGroup.date" class="mb-4">
+        <h3 class="day-header">{{ dayGroup.date }}</h3>
+        
+        <!-- User Table for each day -->
+        <el-table 
+          :data="Object.values(dayGroup.users)"
+          style="width: 100%"
+          :loading="tableLoading"
+          stripe
+          border
+        >
+          <el-table-column label="User" min-width="200">
             <template #default="{ row }">
-              {{ row.periods[index - 1] ? formatDate(row.periods[index - 1].start) : '-' }}
+              <div :class="{ 'managed-user': row.isManaged }">
+                {{ row.user?.user_name || `User ID: ${row.user?.id}` }}
+              </div>
             </template>
           </el-table-column>
-          <el-table-column :label="`End ${index}`" min-width="160">
-            <template #default="{ row }">
-              {{ row.periods[index - 1] ? formatDate(row.periods[index - 1].end) : '-' }}
-            </template>
-          </el-table-column>
-          <el-table-column :label="`Actions ${index}`" width="100">
-            <template #default="{ row }">
-              <el-button 
-                v-if="row.periods && row.periods[index - 1]"
-                type="primary" 
-                size="small" 
-                @click="handleEdit(row.periods[index - 1])"
-              >
-                Edit
-              </el-button>
-            </template>
-          </el-table-column>
-        </template>
-        <el-table-column label="Total Duration" width="120">
-          <template #default="{ row }">
-            {{ row.totalDuration }}
+          <template v-for="index in 3" :key="index">
+            <el-table-column :label="`Start ${index}`" min-width="160">
+              <template #default="{ row }">
+                {{ row.periods[index - 1] ? formatHour(row.periods[index - 1].start) : '-' }}
+              </template>
+            </el-table-column>
+            <el-table-column :label="`End ${index}`" min-width="160">
+              <template #default="{ row }">
+                {{ row.periods[index - 1] ? formatHour(row.periods[index - 1].end) : '-' }}
+              </template>
+            </el-table-column>
+            <el-table-column :label="`Actions ${index}`" width="100">
+              <template #default="{ row }">
+                <el-button 
+                  v-if="row.periods && row.periods[index - 1]"
+                  type="primary" 
+                  size="small" 
+                  @click="handleEdit(row.periods[index - 1])"
+                >
+                  Edit
+                </el-button>
+              </template>
+            </el-table-column>
           </template>
-        </el-table-column>
-      </el-table>
+          <el-table-column label="Total Duration" width="120">
+            <template #default="{ row }">
+              {{ row.totalDuration }}
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
     </el-card>
 
     <!-- Edit Dialog -->
@@ -357,4 +373,19 @@ onMounted(async () => {
       </template>
     </el-dialog>
   </div>
-</template> 
+</template>
+
+<style scoped>
+.managed-user {
+  color: #409EFF;
+  font-weight: bold;
+}
+
+.day-header {
+  margin: 1rem 0;
+  padding: 0.5rem;
+  background-color: #f5f7fa;
+  border-radius: 4px;
+  font-weight: bold;
+}
+</style>

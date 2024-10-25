@@ -9,6 +9,7 @@ services:
     environment:
       DATABASE_URL: postgres://postgres:REDACTED:5432/time_manager_db
       POOL_SIZE: 10
+      SECRET_KEY_BASE: "ggNsgTO2BONbX6Dc1W8wYQlHnyd8qRhgT5Dlov1XJRHmkNDp9QYN9Wtb+p4BOziF"
 
   database:
     image: postgres:13

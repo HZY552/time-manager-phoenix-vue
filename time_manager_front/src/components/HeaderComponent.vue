@@ -28,7 +28,7 @@
             <el-menu-item index="1-3">Get User</el-menu-item>
           </router-link>
           <router-link to="/user/delete">
-            <el-menu-item index="1-4">Delete User</el-menu-item>
+            <el-menu-item index="1-4" v-if="user_role === 'admin'">Delete User</el-menu-item>
           </router-link>
         </el-sub-menu>
         <el-sub-menu index="2" v-if="user_role === 'admin' || user_role === 'manager'">

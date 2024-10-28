@@ -15,7 +15,8 @@
   "cordova": {
     "platforms": [
       "android"
-    ]
+    ],
+    "plugins": {}
   },
   "devDependencies": {
     "axios": "^1.7.7",

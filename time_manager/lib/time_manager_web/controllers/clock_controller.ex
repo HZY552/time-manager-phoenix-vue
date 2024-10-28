@@ -18,6 +18,18 @@ defmodule TimeManagerWeb.ClockController do
     end
   end
 
+  def get_clock_by_id(conn, %{"id" => id}) do
+    case TimeTracking.get_clock(id) do
+      nil ->
+        conn
+        |> put_status(:not_found)
+        |> json(%{error: "Clock not found with ID #{id}"})
+      clock ->
+        clock = TimeManager.Repo.preload(clock, :user)
+        render(conn, :show, clock: clock)
+    end
+  end
+
 
   def create(conn, %{"user_id" => user_id, "clock" => clock_params}) do
     user_id = String.to_integer(user_id)

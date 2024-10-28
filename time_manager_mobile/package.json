@@ -16,12 +16,22 @@
     "platforms": [
       "android"
     ],
+<<<<<<< HEAD
     "plugins": {}
+=======
+    "plugins": {
+      "cordova-sqlite-storage": {}
+    }
+>>>>>>> 5bcfaa81f3b4f5e8b58c0cf2263dffc1678ebaa5
   },
   "devDependencies": {
     "axios": "^1.7.7",
     "cordova-android": "^13.0.0",
+    "cordova-sqlite-storage": "^6.1.0",
     "vue": "^3.5.12",
     "vue-template-compiler": "^2.7.16"
+  },
+  "dependencies": {
+    "lokijs": "^1.5.12"
   }
 }

@@ -1,6 +1,6 @@
 # Time Manager — gestion du temps de travail (Elixir/Phoenix, Vue.js, Cordova)
 
-Application de suivi du temps de travail, réalisée en équipe de quatre à Epitech (MSc Pro, T-POO-700, octobre 2024).
+Application de suivi du temps de travail, réalisée en équipe à Epitech (MSc Pro, T-POO-700, octobre 2024).
 
 ## Composants
 
